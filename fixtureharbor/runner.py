@@ -59,9 +59,33 @@ def run_case(scenario, case):
     }
 
 
-def run_suite(scenario, cases):
+def run_suite(scenario, cases, environment=None):
     validate_json(cases)
     if not isinstance(cases, list) or not cases:
         raise Invalid("cases must be a nonempty array")
-    results = [run_case(scenario, case) for case in cases]
+    from .environment import resolve, validate_environment
+
+    environment = {} if environment is None else environment
+    validate_environment(environment)
+    results = []
+    for case in cases:
+        if not isinstance(case, dict):
+            raise Invalid("case must be an object")
+        if "rows" not in case:
+            results.append(
+                run_case(resolve(scenario, environment), resolve(case, environment))
+            )
+            continue
+        keys(case, {"name", "steps", "rows"}, "table case")
+        if "name" not in case or "steps" not in case:
+            raise Invalid("case needs name and steps")
+        if not isinstance(case["rows"], list) or not case["rows"]:
+            raise Invalid("rows must be a nonempty array")
+        for index, row in enumerate(case["rows"]):
+            validate_environment(row)
+            row = environment | row
+            expanded = resolve({"name": case["name"], "steps": case["steps"]}, row)
+            row_result = run_case(resolve(scenario, row), expanded)
+            row_result["name"] += " [row " + str(index + 1) + "]"
+            results.append(row_result)
     return {"passed": all(r["passed"] for r in results), "cases": results}

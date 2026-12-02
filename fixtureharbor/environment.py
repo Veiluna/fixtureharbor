@@ -6,14 +6,18 @@ from .core import Invalid, validate_json
 TOKEN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
-def resolve(document, values):
-    validate_json(document)
+def validate_environment(values):
     validate_json(values)
     if not isinstance(values, dict) or any(
         not isinstance(k, str) or not re.fullmatch("[A-Za-z_][A-Za-z0-9_]*", k)
         for k in values
     ):
         raise Invalid("environment must map explicit names to synthetic JSON values")
+
+
+def resolve(document, values):
+    validate_json(document)
+    validate_environment(values)
 
     def variable(name):
         if name not in values:

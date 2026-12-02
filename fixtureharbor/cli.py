@@ -91,7 +91,11 @@ def main(argv=None):
         elif args.command == "run":
             from .runner import run_suite
 
-            result = run_suite(document(args.scenario), document(args.cases))
+            result = run_suite(
+                read(args.scenario),
+                read(args.cases),
+                read(args.env) if args.env else {},
+            )
             emit(result)
             return 0 if result["passed"] else 1
         elif args.command in {"import", "versions"}:

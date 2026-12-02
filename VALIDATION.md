@@ -1,11 +1,11 @@
-# Validation — v0.13.0
+# Validation — v0.14.0
 
 - New increment acceptance failed before implementation, then cumulative baseline passed.
 - Boundary acceptance failed before hardening, then cumulative regression passed.
-- Python 3.11.17: **45 tests PASS**.
-- Python 3.14: **45 tests PASS**.
+- Python 3.11.17: **50 tests PASS**.
+- Python 3.14: **50 tests PASS**.
 - Ruff format check and Python AST parse: PASS for all source and tests.
-- Reproducible build on Python 3.11 and 3.14: identical SHA256 `943d4c884beab968b8142b64e4940154b2549e3d29f005abff53a92ad2bbc567`.
+- Reproducible build on Python 3.11 and 3.14: identical SHA256 `6054562d8bcccd945ebf1503f7e3425f967a7070d614ac20dce041155340c5ad`.
 - Attachment moved outside checkout: bundled demo PASS.
 - SQLite version storage: canonical content hashes and restart persistence PASS.
 - Durable session checks: isolated sessions and receipt replay across separate real CLI processes PASS.
@@ -25,3 +25,4 @@
 - Real Chromium: the 127- and 128-level cases ran to completion with the complete expected response visible, and importing a 129-level scenario displayed a validation error.
 - Strict native JSON: external consumers distinguish tuples from lists and require plain string object keys. Invalid types, non-finite numbers, cycles, and excessive nesting raise Invalid. Valid acyclic shared data keeps the established canonical bytes and SHA256.
 - An external Python consumer independently imported the relocated archive and verified that the original document is validated before environment substitution.
+- Original environments, table input and row parameters are validated before merging. Missing or invalid expanded names and steps return Invalid.

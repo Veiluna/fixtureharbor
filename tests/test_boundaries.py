@@ -164,3 +164,29 @@ class ExplicitBoundary(unittest.TestCase):
             )
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(json.loads(r.stdout)["matched"])
+
+
+from fixtureharbor.runner import run_suite
+
+
+class TableEnvironmentBoundary(unittest.TestCase):
+    def test_rows_and_explicit_environment(self):
+        s = sample()
+        s["rules"][0]["when"]["body"] = {"sku": "${sku}", "region": "${region}"}
+        c = [
+            {
+                "name": "table",
+                "rows": [{"sku": "mug"}, {"sku": "book"}],
+                "steps": [
+                    {
+                        "request": {
+                            "method": "POST",
+                            "path": "/orders",
+                            "body": {"sku": "${sku}", "region": "${region}"},
+                        },
+                        "expect": {"status": 201},
+                    }
+                ],
+            }
+        ]
+        self.assertTrue(run_suite(s, c, {"region": "SYN"})["passed"])

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Synthetic catalogue",
+    "rows": [
+      {
+        "sku": "mug"
+      },
+      {
+        "sku": "notebook"
+      }
+    ],
+    "steps": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/orders",
+          "body": {
+            "sku": "${sku}"
+          }
+        },
+        "expect": {
+          "status": 201
+        }
+      }
+    ]
+  }
+]

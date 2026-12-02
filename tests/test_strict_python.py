@@ -123,3 +123,18 @@ class StrictNativeJSON(unittest.TestCase):
                 digest, hashlib.sha256(encoded.encode("utf-8")).hexdigest()
             )
             self.assertEqual(db.get(digest), scenario())
+
+    def test_table_validates_raw_steps_requests_expectations_and_overlays(self):
+        request = {"method": "GET", "path": "/go"}
+        for step in [
+            {1: "bad"},
+            {"request": dict(request, body=(3,))},
+            {"request": request, "expect": {None: False}},
+        ]:
+            with self.subTest(step=step), self.assertRaises(Invalid):
+                run_suite(scenario(), [{"name": "a", "steps": [step], "rows": [{}]}])
+        table = {"name": "a", "steps": [{"request": request}], "rows": [{"v": "ok"}]}
+        with self.assertRaises(Invalid):
+            run_suite(scenario(), [table], {"v": {2: "bad"}})
+        with self.assertRaises(Invalid):
+            run_suite(scenario(), [dict(table, rows=[{"v": (1,)}])], {})
