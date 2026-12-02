@@ -49,6 +49,7 @@ def main(argv=None):
     p = sub.add_parser("resolve", help="resolve explicit synthetic environment JSON")
     p.add_argument("document")
     p.add_argument("environment")
+    sub.choices["run"].add_argument("--junit", help="write JUnit XML")
     for command in ("validate", "match", "run", "serve"):
         sub.choices[command].add_argument(
             "--env", help="explicit synthetic JSON values"
@@ -95,12 +96,23 @@ def main(argv=None):
             )
         elif args.command == "run":
             from .runner import run_suite
+            from .outputs import preflight_outputs, write_new_artifacts
+
+            inputs = [args.scenario, args.cases, args.env]
+            destinations = [getattr(args, name, None) for name in ("junit", "html")]
+            preflight_outputs([p for p in destinations if p], inputs)
+            artifacts = []
 
             result = run_suite(
                 read(args.scenario),
                 read(args.cases),
                 read(args.env) if args.env else {},
             )
+            if args.junit:
+                from .reporting import junit
+
+                artifacts.append((args.junit, junit(result).encode("utf-8")))
+            write_new_artifacts(artifacts, inputs)
             emit(result)
             return 0 if result["passed"] else 1
         elif args.command in {"import", "versions"}:

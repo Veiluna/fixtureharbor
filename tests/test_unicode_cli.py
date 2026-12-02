@@ -40,3 +40,31 @@ class UnicodeCLI(unittest.TestCase):
                 self.assertIn(
                     "surrogate", self.invoke("validate", path, code=2)["error"]
                 )
+
+    def test_report_creation_tracks_exit_status(self):
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scenario = root / "scenario.json"
+            scenario.write_text(json.dumps(sample()), encoding="utf-8")
+            cases = root / "cases.json"
+            junit = root / "result.xml"
+            args = ["run", scenario, cases, "--junit", junit]
+
+            case = {
+                "name": "合约🌊",
+                "steps": [{"request": {"method": "POST", "path": "/orders"}}],
+            }
+            cases.write_text(json.dumps([case]), encoding="utf-8")
+            result = self.invoke(*args)
+            self.assertEqual(result["cases"][0]["name"], case["name"])
+            self.assertEqual(
+                ET.parse(junit).find("testcase").attrib["name"], case["name"]
+            )
+            junit.unlink()
+
+            case["name"] += "\udfff"
+            cases.write_text(json.dumps([case]), encoding="utf-8")
+            self.assertIn("surrogate", self.invoke(*args, code=2)["error"])
+            self.assertFalse(junit.exists())

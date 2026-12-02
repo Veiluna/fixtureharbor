@@ -190,3 +190,20 @@ class TableEnvironmentBoundary(unittest.TestCase):
             }
         ]
         self.assertTrue(run_suite(s, c, {"region": "SYN"})["passed"])
+
+
+from fixtureharbor.reporting import junit
+import xml.etree.ElementTree as ET
+
+
+class XmlBoundary(unittest.TestCase):
+    def test_control_character_names(self):
+        c = [
+            {
+                "name": "control\x00name",
+                "steps": [{"request": {"method": "POST", "path": "/orders"}}],
+            }
+        ]
+        self.assertEqual(
+            ET.fromstring(junit(run_suite(sample(), c))).attrib["tests"], "1"
+        )

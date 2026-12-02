@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.16.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.16.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.17.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.17.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.16.0
+## Available in v0.17.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -38,6 +38,7 @@ python build.py
 14. Data-driven cases
 15. Version comparison
 16. Coverage
+17. JUnit and CI
 
 ## Scenario format
 
@@ -94,6 +95,10 @@ A table case adds `rows:[{name:value},...]`; each row merges the explicit enviro
 
 Suite results include rule hit counts, unhit ids, unmatched request evidence and committed state transition counts. Coverage is derived from real engine results; an unmatched request is not a transition hit. Browser rehearsal shows the same summary.
 
+## CI
+
+`run examples/orders.json examples/cases.json --junit results.xml` writes JUnit XML with per-case failures. Exit codes: **0** all assertions passed; **1** valid cases failed assertions; **2** malformed input, ambiguity, missing files or invalid operation. Run `examples/failing-cases.json` for a deliberate failure.
+
 ## Boundaries
 
 This is a local, synthetic JSON mock and test tool. It supports exact declarative matching rather than arbitrary executable handlers, real authentication or payment integrations. HTTP sessions are local SQLite records; the browser is an isolated rehearsal view. Review your invented fixtures before exporting them.
@@ -107,5 +112,9 @@ This is a local, synthetic JSON mock and test tool. It supports exact declarativ
 JSON parsing rejects duplicate keys, named non-finite constants and exponent overflow such as `1e999`. Programmatic case entry validates the complete JSON document before execution; invalid input returns exit 2.
 
 The browser sends scenario/case/environment source text to the shared Python parser, retaining repeated-key diagnostics, integers beyond JavaScript's safe range and the `0.0`/`0` distinction. Loaded scenarios and result panels display lossless server-rendered text. The server owns case-prefix slicing.
+
+## Artifact output safety
+
+CLI report and bundle destinations must be **new files** in existing directories. Existing files (including databases and input aliases), symbolic/reparse paths and colliding output names are rejected before any target is written. All requested report contents are staged first, then published without replacement; a failed publication rolls back files created by that operation. Output filesystems must support same-directory hard links; unsupported filesystems fail safely. Choose fresh filenames for each run. JUnit display fields escape every XML 1.0-forbidden code point.
 
 Python callers supply plain JSON values: null (`None`), booleans, integers, finite floats, Unicode strings, lists and dictionaries with string keys. Each document supports at most 128 nested containers. Cycles, tuples, sets and Python subclasses raise `Invalid`. Repeated references to the same acyclic list or dictionary serialize as repeated JSON values.
