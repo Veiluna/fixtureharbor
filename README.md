@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.6.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.6.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.7.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.7.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.6.0
+## Available in v0.7.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -28,6 +28,7 @@ python build.py
 4. Case-insensitive headers
 5. State machines
 6. Case runner
+7. Rule priorities
 
 ## Scenario format
 
@@ -44,6 +45,8 @@ Optional `states` and `initial` define a state machine (default state `default`)
 ## Cases and evidence
 
 `cases.json` is an array of `{name,steps}`. Each step has `request` and optional `expect`: `status`, `body`, `headers`, `state`, `rule`, `matched`. Assertions compare strict JSON values; `headers` in expectations compares the full response header object. Each case uses a fresh initial state. Failures include expected and actual values, presence, rule id and before/after state. Exit 0 means pass, 1 means assertion failure, 2 means invalid input or operation.
+
+`priority` is an integer, default 0; the highest priority wins. Multiple matches at the same highest priority report an ambiguity before changing state. Rule array order never breaks a tie.
 
 ## Boundaries
 

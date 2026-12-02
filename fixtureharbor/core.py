@@ -98,11 +98,13 @@ def validate(scenario):
         raise Invalid("unknown initial state")
     ids = set()
     for rule in scenario["rules"]:
-        keys(rule, {"id", "when", "response", "state", "next"}, "rule")
+        keys(rule, {"id", "when", "response", "state", "next", "priority"}, "rule")
         rid = rule.get("id")
         if not isinstance(rid, str) or not rid or rid in ids:
             raise Invalid("rule ids must be unique nonempty strings")
         ids.add(rid)
+        if type(rule.get("priority", 0)) is not int:
+            raise Invalid("priority must be an integer")
         if any(rule[k] not in states for k in ("state", "next") if k in rule):
             raise Invalid("unknown rule state or next")
         when = rule.get("when")
@@ -243,6 +245,10 @@ class Engine:
                     "headers": {},
                 },
             }
+        highest = max(r.get("priority", 0) for r in candidates)
+        candidates = [r for r in candidates if r.get("priority", 0) == highest]
+        if len(candidates) > 1:
+            raise Invalid("ambiguous rules: " + ", ".join(r["id"] for r in candidates))
         rule = candidates[0]
         self.state = rule.get("next", self.state)
         return {
