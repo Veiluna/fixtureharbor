@@ -1,0 +1,20 @@
+{
+  "name": "Synthetic order checkout",
+  "rules": [
+    {
+      "id": "place-order",
+      "when": {
+        "method": "POST",
+        "path": "/orders"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "order-demo",
+          "total": 42,
+          "currency": "SYN"
+        }
+      }
+    }
+  ]
+}

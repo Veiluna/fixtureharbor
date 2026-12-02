@@ -1,0 +1,37 @@
+# FixtureHarbor
+
+[Download v0.1.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.1.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+
+**A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
+
+```sh
+python fixtureharbor.pyz demo
+```
+
+The standalone demo uses bundled, invented ecommerce data (currency `SYN`, order `order-demo`). It reads no process environment, credentials or customer records. Save the download anywhere and run with Python 3.11 or later.
+
+## From source
+
+```sh
+python -m fixtureharbor match examples/orders.json examples/create-request.json
+python -m unittest discover -s tests -v
+python build.py
+```
+
+`build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
+
+## Available in v0.1.0
+
+1. Declarative matching
+
+## Scenario format
+
+A scenario has a unique nonempty `name` and a nonempty `rules` array. Each rule has a unique `id`, a `when` request and a `response` (`status`, optional JSON `body`, optional string `headers`). Methods compare without case; paths are exact and start with `/`. Unknown schema fields and duplicate JSON keys fail validation. JSON input uses UTF-8. Strings and object keys must contain Unicode scalar values. An unpaired UTF-16 surrogate returns a validation error. CLI results use ASCII JSON escapes so names and diagnostics round-trip on legacy terminals. Response statuses are 200–599.
+
+## Boundaries
+
+FixtureHarbor matches synthetic requests against local JSON rules.
+
+## Architecture and contributing
+
+`core.py` owns validation and matching. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
