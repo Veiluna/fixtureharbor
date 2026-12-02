@@ -37,7 +37,9 @@ async function refresh(selected) {
     return option;
   }));
   if (selected) { $("version").value = selected; reset(); }
-  
+  for (const id of ["before", "after"]) {
+    $(id).replaceChildren(...[...$("version").options].map(option => option.cloneNode(true)));
+  }
 }
 
 action("import", async () => {
@@ -116,3 +118,7 @@ $("case").value = pretty({name: "Synthetic order contract", steps: [{
 }]});
 
 $("environment").addEventListener("input", reset);
+
+action("compare", async () => {
+  $("comparison-result").textContent = (await api("compare", {before: $("before").value, after: $("after").value})).display_text;
+});

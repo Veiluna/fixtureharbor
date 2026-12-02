@@ -1,0 +1,44 @@
+{
+  "name": "Synthetic order checkout",
+  "rules": [
+    {
+      "id": "place-order",
+      "when": {
+        "method": "POST",
+        "path": "/orders"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "order-demo",
+          "total": 45,
+          "currency": "SYN"
+        }
+      },
+      "state": "cart",
+      "next": "placed"
+    },
+    {
+      "id": "pay-order",
+      "state": "placed",
+      "next": "paid",
+      "when": {
+        "method": "POST",
+        "path": "/orders/order-demo/pay"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "order-demo",
+          "status": "paid"
+        }
+      }
+    }
+  ],
+  "states": [
+    "cart",
+    "placed",
+    "paid"
+  ],
+  "initial": "cart"
+}

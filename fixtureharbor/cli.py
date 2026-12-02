@@ -53,6 +53,11 @@ def main(argv=None):
         sub.choices[command].add_argument(
             "--env", help="explicit synthetic JSON values"
         )
+    p = sub.add_parser(
+        "compare", help="compare scenario JSON rule/response/transition changes"
+    )
+    p.add_argument("before")
+    p.add_argument("after")
     args = parser.parse_args(argv)
 
     def document(path):
@@ -132,6 +137,10 @@ def main(argv=None):
             from .environment import resolve
 
             emit(resolve(read(args.document), read(args.environment)))
+        elif args.command == "compare":
+            from .compare import compare
+
+            emit(compare(read(args.before), read(args.after)))
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})

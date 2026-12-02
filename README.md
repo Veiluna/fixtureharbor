@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.14.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.14.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.15.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.15.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.14.0
+## Available in v0.15.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -36,6 +36,7 @@ python build.py
 12. Browser step runner
 13. Explicit environments
 14. Data-driven cases
+15. Version comparison
 
 ## Scenario format
 
@@ -85,6 +86,10 @@ Paste one case object in **Step rehearsal**. **Run next step** runs the case pre
 `${name}` is substituted only from an explicitly supplied JSON object, with `--env examples/environment.json` on validate, match, run or serve. A whole-value placeholder preserves JSON types; embedded placeholders require strings. Undefined names fail. `resolve DOCUMENT ENVIRONMENT` emits resolved JSON. Nothing reads operating-system environment variables or files mentioned inside values. Browser cases accept an explicit JSON environment.
 
 A table case adds `rows:[{name:value},...]`; each row merges the explicit environment with its synthetic row values (row values take precedence), resolves placeholders and runs from an independent initial state, with a `[row N]` result name. Try `run examples/orders.json examples/table-cases.json`.
+
+## Compare versions
+
+`compare examples/orders.json examples/orders-changed.json` reports added/removed/changed rules, exact field values and missing-vs-present markers, including responses, priorities and state transitions. The browser **Version comparison** uses stored hashes.
 
 ## Boundaries
 

@@ -1,11 +1,11 @@
-# Validation — v0.14.0
+# Validation — v0.15.0
 
 - New increment acceptance failed before implementation, then cumulative baseline passed.
 - Boundary acceptance failed before hardening, then cumulative regression passed.
-- Python 3.11.17: **50 tests PASS**.
-- Python 3.14: **50 tests PASS**.
+- Python 3.11.17: **51 tests PASS**.
+- Python 3.14: **51 tests PASS**.
 - Ruff format check and Python AST parse: PASS for all source and tests.
-- Reproducible build on Python 3.11 and 3.14: identical SHA256 `6054562d8bcccd945ebf1503f7e3425f967a7070d614ac20dce041155340c5ad`.
+- Reproducible build on Python 3.11 and 3.14: identical SHA256 `8ed7588272bd617b096698790fc27cba97b5e0f07f6db328fa8ad6b7f24c5f03`.
 - Attachment moved outside checkout: bundled demo PASS.
 - SQLite version storage: canonical content hashes and restart persistence PASS.
 - Durable session checks: isolated sessions and receipt replay across separate real CLI processes PASS.

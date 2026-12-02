@@ -166,6 +166,13 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                 case = resolve(case, values)
                 result = run_case(scenario, case)
                 return self.reply(200, result_display(result, total))
+            if path == "/__fixtureharbor/compare" and self.command == "POST":
+                from .compare import compare
+
+                result = compare(
+                    store.get(payload["before"]), store.get(payload["after"])
+                )
+                return self.reply(200, {"display_text": display(result)})
             return self.reply(404, {"error": "unknown workbench operation"})
 
         def handle_request(self):
