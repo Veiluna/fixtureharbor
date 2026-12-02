@@ -4,12 +4,39 @@ import ipaddress
 import json
 import uuid
 import sqlite3
+from importlib.resources import files
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
-from .core import Invalid, loads, canonical
+from .core import Invalid, loads, canonical, keys
 from .store import Store
 
 MAX_BODY = 1024 * 1024
+
+
+def display(value):
+    return json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False)
+
+
+def source_document(payload, name, default=None):
+    source = name + "_source"
+    if source in payload:
+        if not isinstance(payload[source], str):
+            raise Invalid(source + " must be JSON text")
+        return loads(payload[source])
+    if name in payload:
+        return payload[name]
+    return default
+
+
+def result_display(result, total):
+    result["total_steps"] = total
+    for step in result["steps"]:
+        step["expected_text"] = display(step["expected"])
+        step["actual_text"] = display(step["actual"]["response"])
+        step["failures_text"] = display(step["failures"])
+    if "coverage" in result:
+        result["coverage_text"] = display(result["coverage"])
+    return result
 
 
 def create_server(db, version, host="127.0.0.1", port=8765):
@@ -72,12 +99,62 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                 raise Invalid("incomplete body")
             return data
 
+        def workbench(self, path, data):
+            if self.command == "POST":
+                payload = loads(data.decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise Invalid("workbench payload must be an object")
+            if (
+                path
+                in {
+                    "/__fixtureharbor/",
+                    "/__fixtureharbor/app.js",
+                    "/__fixtureharbor/style.css",
+                }
+                and self.command == "GET"
+            ):
+                name = {
+                    "/__fixtureharbor/": "index.html",
+                    "/__fixtureharbor/app.js": "app.js",
+                    "/__fixtureharbor/style.css": "style.css",
+                }[path]
+                body = files("fixtureharbor").joinpath("web", name).read_bytes()
+                mime = {
+                    "index.html": "text/html; charset=utf-8",
+                    "app.js": "text/javascript; charset=utf-8",
+                    "style.css": "text/css; charset=utf-8",
+                }[name]
+                self.send_response(200)
+                self.send_header("Content-Type", mime)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header(
+                    "Content-Security-Policy",
+                    "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+                )
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            if path == "/__fixtureharbor/versions" and self.command == "GET":
+                return self.reply(200, store.versions())
+            if path == "/__fixtureharbor/import" and self.command == "POST":
+                document = loads(payload["source"]) if "source" in payload else payload
+                digest = store.add(document)
+                return self.reply(200, {"version": digest, "name": document["name"]})
+            if path == "/__fixtureharbor/scenario" and self.command == "POST":
+                return self.reply(
+                    200, {"source": display(store.get(payload["version"]))}
+                )
+            return self.reply(404, {"error": "unknown workbench operation"})
+
         def handle_request(self):
             try:
                 data = self.guard()
                 parsed = urlsplit(self.path)
                 if parsed.scheme or parsed.netloc:
                     raise Invalid("absolute request URLs are forbidden")
+                if parsed.path.startswith("/__fixtureharbor/"):
+                    return self.workbench(parsed.path, data)
                 request = {
                     "method": self.command,
                     "path": parsed.path,

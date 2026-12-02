@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.10.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.10.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.11.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.11.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.10.0
+## Available in v0.11.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -32,6 +32,7 @@ python build.py
 8. Content-addressed library
 9. Durable sessions
 10. Loopback mock server
+11. Browser workbench
 
 ## Scenario format
 
@@ -70,14 +71,20 @@ python fixtureharbor.pyz serve examples/orders.json --port 8765
 
 Only numeric IPv4 loopback binds are accepted. No proxy or upstream HTTP client exists. Use `X-Fixture-Session` to isolate state and `X-Fixture-Key` for retry receipts; absent session uses `default`, absent key represents a new intent. Host must exactly match `127.0.0.1:8765` (or the explicit loopback bind), Origin if supplied must be the same origin. Request bodies are limited to 1 MiB, parsed as UTF-8 JSON; duplicate headers and chunked requests are rejected. Use a separate database for separate rehearsals.
 
+## Browser workbench
+
+With the mock running, open [the local workbench](http://127.0.0.1:8765/__fixtureharbor/). Paste scenario JSON, select **Validate & import**, then choose immutable versions from the library. The UI is served from the zipapp itself and works when the attachment is moved away from the checkout. No CDN, analytics or account connection is used. The `/__fixtureharbor/` namespace is reserved for the workbench.
+
 ## Boundaries
 
-FixtureHarbor matches synthetic requests against local JSON rules. The local HTTP mock stores each session and request receipt in SQLite.
+This is a local, synthetic JSON mock and test tool. It supports exact declarative matching rather than arbitrary executable handlers, real authentication or payment integrations. HTTP sessions are local SQLite records; the browser is an isolated rehearsal view. Review your invented fixtures before exporting them.
 
 ## Architecture and contributing
 
-`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching and use temporary SQLite databases and real loopback sockets. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests are cumulative and use temporary databases plus real loopback sockets. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
 
 ## Input integrity
 
 JSON parsing rejects duplicate keys, named non-finite constants and exponent overflow such as `1e999`. Programmatic case entry validates the complete JSON document before execution; invalid input returns exit 2.
+
+The browser sends scenario/case/environment source text to the shared Python parser, retaining repeated-key diagnostics, integers beyond JavaScript's safe range and the `0.0`/`0` distinction. Loaded scenarios and result panels display lossless server-rendered text. The server owns case-prefix slicing.

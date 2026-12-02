@@ -107,3 +107,27 @@ class HttpBoundary(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join()
+
+
+class ApiBoundary(unittest.TestCase):
+    def test_bad_workbench_payloads(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = Path(d) / "b.db"
+            st = Store(db)
+            server = create_server(db, st.add(sample()), port=0)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                for body in ["{}", "[]", "null", "false", "{bad"]:
+                    c = http.client.HTTPConnection(
+                        "127.0.0.1", server.server_port, timeout=5
+                    )
+                    c.request("POST", "/__fixtureharbor/scenario", body=body)
+                    r = c.getresponse()
+                    self.assertEqual(r.status, 400)
+                    self.assertIn("error", json.loads(r.read()))
+                    c.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
