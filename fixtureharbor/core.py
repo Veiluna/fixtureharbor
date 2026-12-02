@@ -86,7 +86,7 @@ def validate(scenario):
             raise Invalid("rule ids must be unique nonempty strings")
         ids.add(rid)
         when = rule.get("when")
-        keys(when, {"method", "path"}, "when")
+        keys(when, {"method", "path", "body"}, "when")
         validate_request(when)
         response = rule.get("response")
         keys(response, {"status", "body", "headers"}, "response")
@@ -119,7 +119,7 @@ def validate(scenario):
 
 def validate_request(request):
     canonical(request)
-    keys(request, {"method", "path"}, "request")
+    keys(request, {"method", "path", "body"}, "request")
     if not isinstance(request.get("method"), str) or not request["method"].isalpha():
         raise Invalid("request.method required")
     if (
@@ -131,10 +131,26 @@ def validate_request(request):
         raise Invalid("path must start with /; query is separate")
 
 
+def equal(left, right):
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            equal(left[k], right[k]) for k in left
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(equal(a, b) for a, b in zip(left, right))
+    return left == right
+
+
 def matches(when, request):
     return (
         when["method"].upper() == request["method"].upper()
         and when["path"] == request["path"]
+        and (
+            "body" not in when
+            or ("body" in request and equal(when["body"], request["body"]))
+        )
     )
 
 
