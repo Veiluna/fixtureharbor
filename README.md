@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.8.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.8.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.9.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.9.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.8.0
+## Available in v0.9.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -30,6 +30,7 @@ python build.py
 6. Case runner
 7. Rule priorities
 8. Content-addressed library
+9. Durable sessions
 
 ## Scenario format
 
@@ -58,9 +59,11 @@ python fixtureharbor.pyz versions --db rehearsal.sqlite3
 
 Version ids are SHA256 over validated canonical UTF-8 JSON (sorted keys, compact separators; array order retained). Whitespace and object key ordering do not produce new versions; changing content does.
 
+Durable `session VERSION SESSION --db rehearsal.sqlite3` pins a version and stores its state. Add `--request request.json --key unique-intent` to consume a request transactionally. Retrying the same key and request returns the original receipt; reusing it for different content fails. Sessions are isolated, survive process restarts and cannot silently switch versions.
+
 ## Boundaries
 
-FixtureHarbor matches synthetic requests against local JSON rules. Imported scenario versions live in a local SQLite database.
+FixtureHarbor matches synthetic requests against local JSON rules. The CLI pins sessions and stores request receipts in SQLite.
 
 ## Architecture and contributing
 

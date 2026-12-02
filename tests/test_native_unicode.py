@@ -37,3 +37,31 @@ class NativeUnicode(unittest.TestCase):
                 store.add(dict(scenario, name="\ud800"))
             with self.assertRaisesRegex(Invalid, "surrogate"):
                 store.get("\udfff")
+            request = {"method": "POST", "path": "/orders"}
+            for session, key, digest in [
+                ("\ud800", "once", version),
+                ("new", "\udfff", version),
+                ("new", "once", "\ud800"),
+            ]:
+                with (
+                    self.subTest(session=session),
+                    self.assertRaisesRegex(Invalid, "surrogate"),
+                ):
+                    store.consume(session, request, key, version=digest)
+            for session, digest in [("\ud800", version), ("new", "\udfff")]:
+                with self.assertRaisesRegex(Invalid, "surrogate"):
+                    store.session(session, digest)
+            with self.assertRaisesRegex(Invalid, "surrogate"):
+                store.consume(
+                    "new", dict(request, body={"x": "\ud800"}), "once", version=version
+                )
+            with store.connect() as connection:
+                self.assertEqual(
+                    connection.execute("SELECT count(*) FROM sessions").fetchone()[0], 0
+                )
+                self.assertEqual(
+                    connection.execute("SELECT count(*) FROM receipts").fetchone()[0], 0
+                )
+            self.assertTrue(
+                store.consume("港", request, "意图🌊", version=version)["matched"]
+            )

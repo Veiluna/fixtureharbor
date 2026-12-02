@@ -35,6 +35,12 @@ def main(argv=None):
     p.add_argument("--db", default="fixtureharbor.sqlite3")
     p = sub.add_parser("versions", help="list stored versions")
     p.add_argument("--db", default="fixtureharbor.sqlite3")
+    p = sub.add_parser("session", help="create or consume a durable session")
+    p.add_argument("version")
+    p.add_argument("session")
+    p.add_argument("--request")
+    p.add_argument("--key")
+    p.add_argument("--db", default="fixtureharbor.sqlite3")
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -76,6 +82,21 @@ def main(argv=None):
                 if args.command == "import"
                 else store.versions()
             )
+        elif args.command == "session":
+            from .store import Store
+
+            if args.request is None:
+                Store(args.db).session(args.session, args.version)
+                emit({"session": args.session, "version": args.version})
+            else:
+                if not args.key:
+                    raise Invalid("--key is required with --request")
+                request = read(args.request)
+                emit(
+                    Store(args.db).consume(
+                        args.session, request, args.key, version=args.version
+                    )
+                )
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})
