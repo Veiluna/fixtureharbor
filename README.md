@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.3.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.3.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.4.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.4.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,11 +20,12 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.3.0
+## Available in v0.4.0
 
 1. Declarative matching
 2. Strict JSON values
 3. Repeated query values
+4. Case-insensitive headers
 
 ## Scenario format
 
@@ -33,6 +34,8 @@ A scenario has a unique nonempty `name` and a nonempty `rules` array. Each rule 
 `when.body` is a full JSON equality constraint. Missing, `null`, `false`, `0`, `0.0`, strings, arrays and objects remain distinct; object key ordering does not matter. Omitting the constraint accepts any body.
 
 `query` maps strings to ordered arrays of strings, e.g. `{"tag":["red","blue"],"blank":[""]}`. A present query constraint compares the entire query map, retaining duplicate values, blanks and ordering within each key.
+
+Header names are case-insensitive; values compare exactly. Request header constraints are a subset of actual headers. Conflicting case variants are rejected. HTTP framing headers cannot be overridden by a fixture.
 
 ## Boundaries
 

@@ -1,6 +1,6 @@
 # FixtureHarbor 中文上手
 
-[下载 v0.3.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.3.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
+[下载 v0.4.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.4.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
 
 FixtureHarbor 是用于合成 API 合约的本地排练工具，使用 Python 3.11+ 标准库，无需安装依赖。场景和示例订单均为虚构数据，不连接上游服务。
 
@@ -9,7 +9,7 @@ python fixtureharbor.pyz demo
 python -m fixtureharbor match examples/orders.json examples/create-request.json
 ```
 
-当版能力：Repeated query values。累计提供前 3 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
+当版能力：Case-insensitive headers。累计提供前 4 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
 
 源码验证与打包：
 

@@ -86,7 +86,7 @@ def validate(scenario):
             raise Invalid("rule ids must be unique nonempty strings")
         ids.add(rid)
         when = rule.get("when")
-        keys(when, {"method", "path", "body", "query"}, "when")
+        keys(when, {"method", "path", "body", "query", "headers"}, "when")
         validate_request(when)
         response = rule.get("response")
         keys(response, {"status", "body", "headers"}, "response")
@@ -99,6 +99,7 @@ def validate(scenario):
             raise Invalid("204 and 304 responses cannot have a body")
         if not isinstance(response.get("headers", {}), dict):
             raise Invalid("response.headers must be an object")
+        headers(response.get("headers", {}))
         for name, value in response.get("headers", {}).items():
             if (
                 not isinstance(name, str)
@@ -119,7 +120,9 @@ def validate(scenario):
 
 def validate_request(request):
     canonical(request)
-    keys(request, {"method", "path", "body", "query"}, "request")
+    keys(request, {"method", "path", "body", "query", "headers"}, "request")
+    if "headers" in request:
+        headers(request["headers"])
     if "query" in request:
         query(request["query"])
     if not isinstance(request.get("method"), str) or not request["method"].isalpha():
@@ -145,6 +148,27 @@ def equal(left, right):
     return left == right
 
 
+def headers(value):
+    if not isinstance(value, dict):
+        raise Invalid("headers must be an object")
+    result = {}
+    for name, val in value.items():
+        if (
+            not isinstance(name, str)
+            or not name
+            or not name.isascii()
+            or not all(c.isalnum() or c in "!#$%&'*+-.^_`|~" for c in name)
+            or not isinstance(val, str)
+            or any(ord(c) < 32 or ord(c) > 255 or ord(c) == 127 for c in val)
+        ):
+            raise Invalid("invalid header")
+        key = name.lower()
+        if key in result:
+            raise Invalid("conflicting header names: " + name)
+        result[key] = val
+    return result
+
+
 def query(value):
     if not isinstance(value, dict) or any(
         not isinstance(k, str)
@@ -160,6 +184,10 @@ def matches(when, request):
     return (
         when["method"].upper() == request["method"].upper()
         and when["path"] == request["path"]
+        and all(
+            headers(request.get("headers", {})).get(k) == v
+            for k, v in headers(when.get("headers", {})).items()
+        )
         and ("query" not in when or query(when["query"]) == request.get("query", {}))
         and (
             "body" not in when
