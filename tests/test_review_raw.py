@@ -44,3 +44,40 @@ class RawWorkbenchReview(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("9007199254740993", value["source"])
         self.assertIn("0.0", value["source"])
+
+    def test_lossless_cases_and_backend_prefix(self):
+        s = sample()
+        s["rules"][0]["response"]["body"] = {"large": 9007199254740993, "number": 0.0}
+        version = self.store.add(s)
+        case = {
+            "name": "precision",
+            "steps": [
+                {
+                    "request": {"method": "POST", "path": "/orders"},
+                    "expect": {"body": {"large": 9007199254740993, "number": 0.0}},
+                },
+                {
+                    "request": {"method": "GET", "path": "/none"},
+                    "expect": {"status": 404},
+                },
+            ],
+        }
+        payload = {"version": version, "case_source": json.dumps(case), "limit": 1}
+        status, value = self.api("run", payload)
+        self.assertEqual(status, 200, value)
+        self.assertTrue(value["passed"])
+        self.assertEqual(len(value["steps"]), 1)
+        self.assertEqual(value["total_steps"], 2)
+        self.assertIn("9007199254740993", value["steps"][0]["expected_text"])
+        self.assertIn("0.0", value["steps"][0]["actual_text"])
+        case["steps"][0]["expect"]["body"]["number"] = 0
+        payload["case_source"] = json.dumps(case)
+        status, value = self.api("run", payload)
+        self.assertEqual(status, 200, value)
+        self.assertFalse(value["passed"])
+        payload["case_source"] = (
+            '{"name":"duplicate","name":"silently changed","steps":[]}'
+        )
+        status, value = self.api("run", payload)
+        self.assertEqual(status, 400)
+        self.assertIn("duplicate JSON key", value["error"])

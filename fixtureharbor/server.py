@@ -145,6 +145,22 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                 return self.reply(
                     200, {"source": display(store.get(payload["version"]))}
                 )
+            if path == "/__fixtureharbor/run" and self.command == "POST":
+                from .runner import run_case
+
+                case = source_document(payload, "case")
+                keys(case, {"name", "steps"}, "case")
+                if not isinstance(case.get("steps"), list):
+                    raise Invalid("case.steps must be an array")
+                total = len(case["steps"])
+                limit = payload.get("limit")
+                if limit is not None:
+                    if type(limit) is not int or limit < 1:
+                        raise Invalid("limit must be a positive integer or null")
+                    case = dict(case, steps=case["steps"][:limit])
+                scenario = store.get(payload["version"])
+                result = run_case(scenario, case)
+                return self.reply(200, result_display(result, total))
             return self.reply(404, {"error": "unknown workbench operation"})
 
         def handle_request(self):

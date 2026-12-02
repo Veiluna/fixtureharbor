@@ -36,7 +36,7 @@ async function refresh(selected) {
     option.textContent = version.name + " / " + version.version.slice(0, 12);
     return option;
   }));
-  if (selected) { $("version").value = selected;  }
+  if (selected) { $("version").value = selected; reset(); }
   
 }
 
@@ -52,3 +52,65 @@ action("load", async () => {
 });
 refresh().then(() => { if ($("version").value) $("load").click(); })
   .catch(error => { $("notice").textContent = error.message; });
+
+let cursor = 0, epoch = 0, running = false;
+function reset() {
+  epoch++; cursor = 0;
+  $("results").replaceChildren();
+  $("run-title").textContent = "No steps run";
+  $("progress").textContent = "Case reset to initial state.";
+}
+
+function showStep(step) {
+  const row = document.createElement("article");
+  row.className = "result " + (step.passed ? "pass" : "fail");
+  const head = document.createElement("div"); head.className = "result-head";
+  const title = document.createElement("b");
+  title.textContent = "Step " + step.index + " / " + step.request.method + " " + step.request.path;
+  const pill = document.createElement("span"); pill.className = "pill" + (step.passed ? " ok" : "");
+  pill.textContent = step.passed ? "PASS" : "ASSERTION FAILED";
+  head.append(title, pill);
+  const grid = document.createElement("div"); grid.className = "evidence";
+  for (const [name, text] of [["Expected", step.expected_text], ["Actual", step.actual_text]]) {
+    const box = document.createElement("div"), label = document.createElement("h3"), pre = document.createElement("pre");
+    label.textContent = name; pre.textContent = text;
+    box.append(label, pre); grid.append(box);
+  }
+  const state = document.createElement("div"); state.className = "state";
+  state.textContent = "State " + step.actual.state_before + " → " + step.actual.state + " / Rule " + (step.actual.rule || "unmatched");
+  row.append(head, grid, state);
+  if (!step.passed) {
+    const failures = document.createElement("pre"); failures.textContent = step.failures_text;
+    row.append(failures);
+  }
+  $("results").append(row);
+}
+
+async function run(all) {
+  if (running) return;
+  running = true;
+  try {
+    if (all) reset();
+    const stamp = epoch;
+    const result = await api("run", {
+      version: $("version").value, case_source: $("case").value,
+      limit: all ? null : cursor + 1 
+    });
+    if (stamp !== epoch) return;
+    const end = result.steps.length;
+    for (let index = cursor; index < end; index++) showStep(result.steps[index]);
+    cursor = end;
+    
+    $("run-title").textContent = result.passed ? "All assertions passed" : "Review the difference";
+    $("progress").textContent = cursor + " / " + result.total_steps + " steps inspected";
+  } finally { running = false; }
+}
+action("next", () => run(false));
+action("run-all", () => run(true));
+action("reset", async () => reset());
+$("case").addEventListener("input", reset);
+$("version").addEventListener("change", reset);
+$("case").value = pretty({name: "Synthetic order contract", steps: [{
+  request: {method: "POST", path: "/orders"},
+  expect: {status: 200, body: {id: "order-demo", total: 40}}
+}]});

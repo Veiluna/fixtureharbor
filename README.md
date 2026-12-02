@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.11.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.11.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.12.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.12.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.11.0
+## Available in v0.12.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -33,6 +33,7 @@ python build.py
 9. Durable sessions
 10. Loopback mock server
 11. Browser workbench
+12. Browser step runner
 
 ## Scenario format
 
@@ -74,6 +75,8 @@ Only numeric IPv4 loopback binds are accepted. No proxy or upstream HTTP client 
 ## Browser workbench
 
 With the mock running, open [the local workbench](http://127.0.0.1:8765/__fixtureharbor/). Paste scenario JSON, select **Validate & import**, then choose immutable versions from the library. The UI is served from the zipapp itself and works when the attachment is moved away from the checkout. No CDN, analytics or account connection is used. The `/__fixtureharbor/` namespace is reserved for the workbench.
+
+Paste one case object in **Step rehearsal**. **Run next step** runs the case prefix from a fresh initial state, showing only the newly inspected step. **Run all steps** resets and displays all evidence; this isolated runner does not mutate durable HTTP sessions. Changing case text or selected version resets the inspected prefix.
 
 ## Boundaries
 
