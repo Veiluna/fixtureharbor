@@ -129,3 +129,11 @@ action("export-report", async () => {
   const link = document.createElement("a"); link.href = url; link.download = "fixtureharbor-report.html"; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+action("use-pair", async () => { $("trace-versions").value = $("before").value + "\n" + $("after").value; });
+action("trace", async () => {
+  $("trace-result").textContent = (await api("trace", {
+    versions: $("trace-versions").value.split(/\s+/).filter(Boolean),
+    case_source: $("case").value, environment_source: $("environment").value
+  })).display_text;
+});

@@ -150,3 +150,18 @@ class DepthBudget(unittest.TestCase):
         self.assertTrue(replay(path)["passed"])
         with self.assertRaises(Invalid):
             freeze(self.directory / "bad.fhb", scenario(129), {}, [case(127)])
+
+    def test_trace_single_case_uses_full_case_budget(self):
+        for depth in [128, 129]:
+            status, data = self.post(
+                "/__fixtureharbor/trace",
+                {
+                    "versions": [self.version, self.version],
+                    "case_source": json.dumps(case(depth)),
+                },
+            )
+            self.assertEqual(status, 200 if depth == 128 else 400, data.get("error"))
+            if depth == 128:
+                self.assertIsNone(
+                    json.loads(data["display_text"])["first_deviating_version"]
+                )

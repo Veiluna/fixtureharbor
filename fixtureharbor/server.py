@@ -187,6 +187,21 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                     values,
                 )
                 return self.reply(200, {"html": html_report(result)})
+            if path == "/__fixtureharbor/trace" and self.command == "POST":
+                from .trace import trace, trace_case
+
+                values = source_document(payload, "environment", {})
+                versions = payload["versions"]
+                scenarios = [store.get(v) for v in versions]
+                if "case_source" in payload or "case" in payload:
+                    result = trace_case(
+                        scenarios, source_document(payload, "case"), versions, values
+                    )
+                else:
+                    result = trace(
+                        scenarios, source_document(payload, "cases"), versions, values
+                    )
+                return self.reply(200, {"display_text": display(result)})
             return self.reply(404, {"error": "unknown workbench operation"})
 
         def handle_request(self):

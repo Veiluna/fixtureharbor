@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.19.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.19.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v1.0.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.19.0
+## Available in v1.0.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -41,6 +41,7 @@ python build.py
 17. JUnit and CI
 18. Offline HTML reports
 19. Frozen bundles
+20. Cross-version regression tracing
 
 ## Scenario format
 
@@ -111,6 +112,16 @@ python fixtureharbor.pyz replay rehearsal.fhb
 ```
 
 Copy only `fixtureharbor.pyz` and `rehearsal.fhb` into another directory for the same result. The frozen archive contains exactly scenario, environment, cases and a SHA256 manifest. Replay verifies member names, duplicates, total uncompressed size and every file hash before executing; no extraction occurs. Values are explicit synthetic data and are included in the bundle.
+
+## Trace regressions
+
+```sh
+python fixtureharbor.pyz trace examples/cases.json examples/orders.json examples/orders-changed.json
+```
+
+The first scenario is the baseline. Every later scenario runs the same case batch independently; output identifies the first differing response or state and the first deviating version (exit 1 if any differs). In the browser select a comparison pair, choose **Use comparison pair**, then **Locate first deviation**. Rule-id changes alone do not count as response/state deviations.
+
+![Real browser rehearsal with deliberate expected/actual difference](docs/workbench.png)
 
 ## Boundaries
 

@@ -1,0 +1,9 @@
+{
+  "kind": "real Chromium screenshot",
+  "release": "v1.0.0",
+  "scenario": "synthetic order checkout",
+  "flow": "import / select / deliberate failed assertion / coverage / compare / trace",
+  "external_requests": [],
+  "page_errors": [],
+  "screenshot_sha256": "7ed5c6e84876735a6633c84e71532f6c61714436e4d436d10fef0d4e8d4fedaa"
+}

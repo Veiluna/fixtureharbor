@@ -69,6 +69,12 @@ def main(argv=None):
     p.add_argument("--env")
     p = sub.add_parser("replay", help="verify every bundle file then run cases offline")
     p.add_argument("bundle")
+    p = sub.add_parser(
+        "trace", help="find first response/state deviation using the same cases"
+    )
+    p.add_argument("cases")
+    p.add_argument("scenarios", nargs="+")
+    p.add_argument("--env")
     args = parser.parse_args(argv)
 
     def document(path):
@@ -185,6 +191,19 @@ def main(argv=None):
             result = replay(args.bundle)
             emit(result)
             return 0 if result["passed"] else 1
+        elif args.command == "trace":
+            from .trace import trace
+            from .environment import resolve
+
+            values = read(args.env) if args.env else {}
+            result = trace(
+                [read(p) for p in args.scenarios],
+                read(args.cases),
+                args.scenarios,
+                values,
+            )
+            emit(result)
+            return 1 if result["first_deviating_version"] else 0
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})
