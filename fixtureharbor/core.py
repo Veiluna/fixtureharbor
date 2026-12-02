@@ -73,18 +73,30 @@ def keys(value, allowed, where):
 
 def validate(scenario):
     canonical(scenario)
-    keys(scenario, {"name", "rules"}, "scenario")
+    keys(scenario, {"name", "rules", "states", "initial"}, "scenario")
     if not isinstance(scenario.get("name"), str) or not scenario["name"]:
         raise Invalid("scenario.name required")
     if not isinstance(scenario.get("rules"), list) or not scenario["rules"]:
         raise Invalid("rules must be a nonempty array")
+    states = scenario.get("states", ["default"])
+    if (
+        not isinstance(states, list)
+        or not states
+        or any(not isinstance(s, str) or not s for s in states)
+        or len(set(states)) != len(states)
+    ):
+        raise Invalid("states must be unique nonempty strings")
+    if scenario.get("initial", states[0]) not in states:
+        raise Invalid("unknown initial state")
     ids = set()
     for rule in scenario["rules"]:
-        keys(rule, {"id", "when", "response"}, "rule")
+        keys(rule, {"id", "when", "response", "state", "next"}, "rule")
         rid = rule.get("id")
         if not isinstance(rid, str) or not rid or rid in ids:
             raise Invalid("rule ids must be unique nonempty strings")
         ids.add(rid)
+        if any(rule[k] not in states for k in ("state", "next") if k in rule):
+            raise Invalid("unknown rule state or next")
         when = rule.get("when")
         keys(when, {"method", "path", "body", "query", "headers"}, "when")
         validate_request(when)
@@ -199,12 +211,18 @@ def matches(when, request):
 class Engine:
     def __init__(self, scenario):
         self.scenario = validate(scenario)
-        self.state = None
+        self.state = self.scenario.get(
+            "initial", self.scenario.get("states", ["default"])[0]
+        )
 
     def step(self, request):
         validate_request(request)
         before = self.state
-        candidates = [r for r in self.scenario["rules"] if matches(r["when"], request)]
+        candidates = [
+            r
+            for r in self.scenario["rules"]
+            if r.get("state", self.state) == self.state and matches(r["when"], request)
+        ]
         if not candidates:
             return {
                 "matched": False,
@@ -218,6 +236,7 @@ class Engine:
                 },
             }
         rule = candidates[0]
+        self.state = rule.get("next", self.state)
         return {
             "matched": True,
             "rule": rule["id"],

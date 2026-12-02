@@ -14,7 +14,31 @@
           "total": 42,
           "currency": "SYN"
         }
+      },
+      "state": "cart",
+      "next": "placed"
+    },
+    {
+      "id": "pay-order",
+      "state": "placed",
+      "next": "paid",
+      "when": {
+        "method": "POST",
+        "path": "/orders/order-demo/pay"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "order-demo",
+          "status": "paid"
+        }
       }
     }
-  ]
+  ],
+  "states": [
+    "cart",
+    "placed",
+    "paid"
+  ],
+  "initial": "cart"
 }

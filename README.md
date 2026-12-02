@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.4.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.4.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.5.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.5.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,12 +20,13 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.4.0
+## Available in v0.5.0
 
 1. Declarative matching
 2. Strict JSON values
 3. Repeated query values
 4. Case-insensitive headers
+5. State machines
 
 ## Scenario format
 
@@ -37,10 +38,12 @@ A scenario has a unique nonempty `name` and a nonempty `rules` array. Each rule 
 
 Header names are case-insensitive; values compare exactly. Request header constraints are a subset of actual headers. Conflicting case variants are rejected. HTTP framing headers cannot be overridden by a fixture.
 
+Optional `states` and `initial` define a state machine (default state `default`). A rule may specify `state` and `next`; omitting `state` makes it available in every state. A miss preserves state. Unknown transition destinations fail validation.
+
 ## Boundaries
 
 FixtureHarbor matches synthetic requests against local JSON rules.
 
 ## Architecture and contributing
 
-`core.py` owns validation and matching. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
