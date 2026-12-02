@@ -207,3 +207,47 @@ class XmlBoundary(unittest.TestCase):
         self.assertEqual(
             ET.fromstring(junit(run_suite(sample(), c))).attrib["tests"], "1"
         )
+
+
+from fixtureharbor.bundle import freeze, replay
+import zipfile
+
+
+class BundleBoundary(unittest.TestCase):
+    def test_invalid_manifest_and_duplicate(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "bad.fhb"
+            with zipfile.ZipFile(p, "w") as z:
+                for name in [
+                    "scenario.json",
+                    "environment.json",
+                    "cases.json",
+                    "manifest.json",
+                ]:
+                    z.writestr(name, "[]")
+            with self.assertRaises(Invalid):
+                replay(p)
+
+    def test_table_environment_bundle(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = sample()
+            s["rules"][0]["when"]["body"] = {"sku": "${sku}", "region": "${region}"}
+            c = [
+                {
+                    "name": "table",
+                    "rows": [{"sku": "mug"}, {"sku": "book"}],
+                    "steps": [
+                        {
+                            "request": {
+                                "method": "POST",
+                                "path": "/orders",
+                                "body": {"sku": "${sku}", "region": "${region}"},
+                            },
+                            "expect": {"status": 201},
+                        }
+                    ],
+                }
+            ]
+            p = Path(d) / "table.fhb"
+            freeze(p, s, {"region": "SYN"}, c)
+            self.assertTrue(replay(p)["passed"])

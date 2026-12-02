@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.18.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.18.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.19.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.19.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.18.0
+## Available in v0.19.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -40,6 +40,7 @@ python build.py
 16. Coverage
 17. JUnit and CI
 18. Offline HTML reports
+19. Frozen bundles
 
 ## Scenario format
 
@@ -102,6 +103,15 @@ Suite results include rule hit counts, unhit ids, unmatched request evidence and
 
 `run examples/orders.json examples/failing-cases.json --html report.html` writes a standalone, offline HTML report (exit 1 expected). All user content is escaped; reports need no server or remote resources. The browser offers **Save offline report**.
 
+## Freeze and reproduce
+
+```sh
+python fixtureharbor.pyz freeze examples/orders.json examples/cases.json rehearsal.fhb --env examples/environment.json
+python fixtureharbor.pyz replay rehearsal.fhb
+```
+
+Copy only `fixtureharbor.pyz` and `rehearsal.fhb` into another directory for the same result. The frozen archive contains exactly scenario, environment, cases and a SHA256 manifest. Replay verifies member names, duplicates, total uncompressed size and every file hash before executing; no extraction occurs. Values are explicit synthetic data and are included in the bundle.
+
 ## Boundaries
 
 This is a local, synthetic JSON mock and test tool. It supports exact declarative matching rather than arbitrary executable handlers, real authentication or payment integrations. HTTP sessions are local SQLite records; the browser is an isolated rehearsal view. Review your invented fixtures before exporting them.
@@ -119,5 +129,7 @@ The browser sends scenario/case/environment source text to the shared Python par
 ## Artifact output safety
 
 CLI report and bundle destinations must be **new files** in existing directories. Existing files (including databases and input aliases), symbolic/reparse paths and colliding output names are rejected before any target is written. All requested report contents are staged first, then published without replacement; a failed publication rolls back files created by that operation. Output filesystems must support same-directory hard links; unsupported filesystems fail safely. Choose fresh filenames for each run. JUnit display fields escape every XML 1.0-forbidden code point.
+
+Freeze checks the complete uncompressed scenario/environment/cases/manifest total against the same 8 MiB replay limit before creating an output. Accepted bundles therefore satisfy replay size constraints.
 
 Python callers supply plain JSON values: null (`None`), booleans, integers, finite floats, Unicode strings, lists and dictionaries with string keys. Each document supports at most 128 nested containers. Cycles, tuples, sets and Python subclasses raise `Invalid`. Repeated references to the same acyclic list or dictionary serialize as repeated JSON values.

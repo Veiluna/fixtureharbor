@@ -62,6 +62,13 @@ def main(argv=None):
     )
     p.add_argument("before")
     p.add_argument("after")
+    p = sub.add_parser("freeze", help="freeze scenario, environment, cases with SHA256")
+    p.add_argument("scenario")
+    p.add_argument("cases")
+    p.add_argument("output")
+    p.add_argument("--env")
+    p = sub.add_parser("replay", help="verify every bundle file then run cases offline")
+    p.add_argument("bundle")
     args = parser.parse_args(argv)
 
     def document(path):
@@ -160,6 +167,24 @@ def main(argv=None):
             from .compare import compare
 
             emit(compare(read(args.before), read(args.after)))
+        elif args.command == "freeze":
+            from .bundle import freeze
+
+            emit(
+                freeze(
+                    args.output,
+                    read(args.scenario),
+                    read(args.env) if args.env else {},
+                    read(args.cases),
+                    inputs=[args.scenario, args.cases, args.env],
+                )
+            )
+        elif args.command == "replay":
+            from .bundle import replay
+
+            result = replay(args.bundle)
+            emit(result)
+            return 0 if result["passed"] else 1
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})

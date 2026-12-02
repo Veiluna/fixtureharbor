@@ -1,6 +1,6 @@
 # FixtureHarbor 中文上手
 
-[下载 v0.18.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.18.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
+[下载 v0.19.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.19.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
 
 FixtureHarbor 是用于合成 API 合约的本地排练工具，使用 Python 3.11+ 标准库，无需安装依赖。场景和示例订单均为虚构数据，不连接上游服务。
 
@@ -9,7 +9,7 @@ python fixtureharbor.pyz demo
 python -m fixtureharbor run examples/orders.json examples/cases.json
 ```
 
-当版能力：Offline HTML reports。累计提供前 18 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
+当版能力：Frozen bundles。累计提供前 19 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
 
 源码验证与打包：
 
@@ -41,6 +41,8 @@ python fixtureharbor.pyz serve examples/orders.json --port 8765
 ## 输出文件保护
 
 CLI 报告及冻结包必须写入已有目录中的新文件。已有文件（含数据库、输入文件和软硬链接别名）、符号链接/重解析路径和输出之间的重名，均在写入前拒绝。所有报告先统一生成，再以不覆盖方式发布；失败时清理由本次操作创建的文件。输出文件系统须支持同目录硬链接，不支持时安全报错。每次运行使用新文件名。JUnit 对全部 XML 1.0 非法字符做可见转义。
+
+冻结前会将场景、环境、用例及清单的完整未压缩总大小，按重放相同的 8 MiB 限制检查，超限时不创建输出。
 
 JSON 文件使用 UTF-8。字符串和键可含中文及表情符号，未配对的 UTF-16 代理码位会触发校验错误。CLI 对非 ASCII 字符使用 JSON 转义，旧编码终端也能读取完整结果。
 

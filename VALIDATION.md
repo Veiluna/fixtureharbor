@@ -1,17 +1,18 @@
-# Validation — v0.18.0
+# Validation — v0.19.0
 
 - New increment acceptance failed before implementation, then cumulative baseline passed.
 - Boundary acceptance failed before hardening, then cumulative regression passed.
-- Python 3.11.17: **64 tests PASS**.
-- Python 3.14: **64 tests PASS**.
+- Python 3.11.17: **70 tests PASS**.
+- Python 3.14: **70 tests PASS**.
 - Ruff format check and Python AST parse: PASS for all source and tests.
-- Reproducible build on Python 3.11 and 3.14: identical SHA256 `2bcc8e9f1677b0981545f3144477f40ef53a8836cf89312b55ef75bd194c6971`.
+- Reproducible build on Python 3.11 and 3.14: identical SHA256 `44f0ea88c6a2fd961223ce57b4ad01834545fd75d5581bff97d94463ff35d8bf`.
 - Attachment moved outside checkout: bundled demo PASS.
 - SQLite version storage: canonical content hashes and restart persistence PASS.
 - Durable session checks: isolated sessions and receipt replay across separate real CLI processes PASS.
 - HTTP checks: real loopback sockets, strict Host/Origin, bounded bodies and no-content responses PASS.
 - Browser: Real Chromium PASS on relocated pyz: import, validation, version selection, step rehearsal and state evidence. No external requests, JavaScript errors or 390px horizontal overflow in the recorded real Chromium run.
 - CLI artifact preflight: existing files, same-source outputs and aliases rejected; staged group rollback and XML 1.0 serialization PASS.
+- Freeze: output size accepted by replay; exact SHA256-verified bundle copied with only the pyz to another directory and replayed PASS.
 - Release tree and pyz contain no bytecode, local databases, generator tools, credentials or machine paths.
 
 ## Unicode and transaction regression checks

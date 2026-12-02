@@ -141,3 +141,12 @@ class DepthBudget(unittest.TestCase):
                     self.assertIn("FixtureHarbor / PASS", body["html"])
                 else:
                     self.assertIn("error", body)
+
+    def test_bundle_replay_preserves_max_depth_source_documents(self):
+        from fixtureharbor.bundle import freeze, replay
+
+        path = self.directory / "run.fhb"
+        freeze(path, scenario(128), {}, [case(127)])
+        self.assertTrue(replay(path)["passed"])
+        with self.assertRaises(Invalid):
+            freeze(self.directory / "bad.fhb", scenario(129), {}, [case(127)])
