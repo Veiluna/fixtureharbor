@@ -176,6 +176,17 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                     store.get(payload["before"]), store.get(payload["after"])
                 )
                 return self.reply(200, {"display_text": display(result)})
+            if path == "/__fixtureharbor/report" and self.command == "POST":
+                from .reporting import html_report
+                from .runner import run_single_case_suite
+
+                values = source_document(payload, "environment", {})
+                result = run_single_case_suite(
+                    store.get(payload["version"]),
+                    source_document(payload, "case"),
+                    values,
+                )
+                return self.reply(200, {"html": html_report(result)})
             return self.reply(404, {"error": "unknown workbench operation"})
 
         def handle_request(self):

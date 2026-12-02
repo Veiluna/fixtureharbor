@@ -122,3 +122,22 @@ class DepthBudget(unittest.TestCase):
                     else:
                         self.assertEqual(status, 200, result.get("error"))
                         self.assertTrue(result["passed"])
+
+    def test_single_case_report_uses_standalone_case_budget(self):
+        for name in ["case", "case_source"]:
+            for depth in [128, 129]:
+                value = case(depth)
+                status, body = self.post(
+                    "/__fixtureharbor/report",
+                    {
+                        "version": self.version,
+                        name: json.dumps(value) if name.endswith("_source") else value,
+                    },
+                )
+                self.assertEqual(
+                    status, 200 if depth == 128 else 400, body.get("error")
+                )
+                if depth == 128:
+                    self.assertIn("FixtureHarbor / PASS", body["html"])
+                else:
+                    self.assertIn("error", body)

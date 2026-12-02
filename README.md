@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.17.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.17.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.18.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.18.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.17.0
+## Available in v0.18.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -39,6 +39,7 @@ python build.py
 15. Version comparison
 16. Coverage
 17. JUnit and CI
+18. Offline HTML reports
 
 ## Scenario format
 
@@ -98,6 +99,8 @@ Suite results include rule hit counts, unhit ids, unmatched request evidence and
 ## CI
 
 `run examples/orders.json examples/cases.json --junit results.xml` writes JUnit XML with per-case failures. Exit codes: **0** all assertions passed; **1** valid cases failed assertions; **2** malformed input, ambiguity, missing files or invalid operation. Run `examples/failing-cases.json` for a deliberate failure.
+
+`run examples/orders.json examples/failing-cases.json --html report.html` writes a standalone, offline HTML report (exit 1 expected). All user content is escaped; reports need no server or remote resources. The browser offers **Save offline report**.
 
 ## Boundaries
 

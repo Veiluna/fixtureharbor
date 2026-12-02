@@ -38,7 +38,19 @@ class UnicodeHTTP(unittest.TestCase):
                     self.assertEqual(status, 400)
                     self.assertIn("error", value)
                 self.assertEqual(post("/orders", b"{}"), (201, "合约🌊"))
-
+                case = {
+                    "name": "合约🌊",
+                    "steps": [{"request": {"method": "POST", "path": "/orders"}}],
+                }
+                payload = {"version": version, "case": case}
+                route = "/__fixtureharbor/report"
+                code, result = post(route, json.dumps(payload).encode())
+                self.assertEqual(code, 200)
+                self.assertIn(case["name"], result["html"])
+                case["name"] += chr(0xDFFF)
+                code, result = post(route, json.dumps(payload).encode())
+                self.assertEqual(code, 400)
+                self.assertIn("surrogate", result["error"])
             finally:
                 server.shutdown()
                 server.server_close()

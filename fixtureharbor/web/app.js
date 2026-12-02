@@ -122,3 +122,10 @@ $("environment").addEventListener("input", reset);
 action("compare", async () => {
   $("comparison-result").textContent = (await api("compare", {before: $("before").value, after: $("after").value})).display_text;
 });
+
+action("export-report", async () => {
+  const result = await api("report", {version: $("version").value, case_source: $("case").value, environment_source: $("environment").value});
+  const url = URL.createObjectURL(new Blob([result.html], {type: "text/html"}));
+  const link = document.createElement("a"); link.href = url; link.download = "fixtureharbor-report.html"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});

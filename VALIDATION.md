@@ -1,11 +1,11 @@
-# Validation — v0.17.0
+# Validation — v0.18.0
 
 - New increment acceptance failed before implementation, then cumulative baseline passed.
 - Boundary acceptance failed before hardening, then cumulative regression passed.
-- Python 3.11.17: **61 tests PASS**.
-- Python 3.14: **61 tests PASS**.
+- Python 3.11.17: **64 tests PASS**.
+- Python 3.14: **64 tests PASS**.
 - Ruff format check and Python AST parse: PASS for all source and tests.
-- Reproducible build on Python 3.11 and 3.14: identical SHA256 `a4547a932820e126a03a6045a1dad99ee0cdba04be08409551e8037a5ff41604`.
+- Reproducible build on Python 3.11 and 3.14: identical SHA256 `2bcc8e9f1677b0981545f3144477f40ef53a8836cf89312b55ef75bd194c6971`.
 - Attachment moved outside checkout: bundled demo PASS.
 - SQLite version storage: canonical content hashes and restart persistence PASS.
 - Durable session checks: isolated sessions and receipt replay across separate real CLI processes PASS.
@@ -23,6 +23,7 @@
 - Real loopback HTTP: duplicate keys containing an unpaired surrogate return a JSON error. A later valid request receives the original Unicode response.
 - Real Chromium: invalid surrogate imports show a diagnostic, and a subsequent Unicode scenario imports successfully.
 - A valid Unicode case produces readable JUnit with CLI exit 0. Invalid surrogate input exits 2 before report creation.
+- A Unicode case name survives actual HTML download in Chromium. Invalid report names receive a structured HTTP 400.
 - Real HTTP depth boundary: standalone 127/128-level scenario, case and HTTP body inputs succeed. A 129-level document receives structured HTTP 400. Object and source-text cases agree. Workbench output wrappers and receipt replay preserve the full successful result.
 - Real Chromium: the 127- and 128-level cases ran to completion with the complete expected response visible, and importing a 129-level scenario displayed a validation error.
 - Strict native JSON: external consumers distinguish tuples from lists and require plain string object keys. Invalid types, non-finite numbers, cycles, and excessive nesting raise Invalid. Valid acyclic shared data keeps the established canonical bytes and SHA256.

@@ -51,7 +51,8 @@ class UnicodeCLI(unittest.TestCase):
             cases = root / "cases.json"
             junit = root / "result.xml"
             args = ["run", scenario, cases, "--junit", junit]
-
+            html = root / "result.html"
+            args.extend(["--html", html])
             case = {
                 "name": "合约🌊",
                 "steps": [{"request": {"method": "POST", "path": "/orders"}}],
@@ -63,8 +64,10 @@ class UnicodeCLI(unittest.TestCase):
                 ET.parse(junit).find("testcase").attrib["name"], case["name"]
             )
             junit.unlink()
-
+            self.assertIn(case["name"], html.read_text(encoding="utf-8"))
+            html.unlink()
             case["name"] += "\udfff"
             cases.write_text(json.dumps([case]), encoding="utf-8")
             self.assertIn("surrogate", self.invoke(*args, code=2)["error"])
             self.assertFalse(junit.exists())
+            self.assertFalse(html.exists())

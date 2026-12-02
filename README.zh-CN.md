@@ -1,6 +1,6 @@
 # FixtureHarbor 中文上手
 
-[下载 v0.17.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.17.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
+[下载 v0.18.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.18.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
 
 FixtureHarbor 是用于合成 API 合约的本地排练工具，使用 Python 3.11+ 标准库，无需安装依赖。场景和示例订单均为虚构数据，不连接上游服务。
 
@@ -9,7 +9,7 @@ python fixtureharbor.pyz demo
 python -m fixtureharbor run examples/orders.json examples/cases.json
 ```
 
-当版能力：JUnit and CI。累计提供前 17 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
+当版能力：Offline HTML reports。累计提供前 18 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
 
 源码验证与打包：
 
@@ -29,6 +29,8 @@ python fixtureharbor.pyz serve examples/orders.json --port 8765
 打开 http://127.0.0.1:8765/__fixtureharbor/ 。只绑定本机回环地址。浏览器导入 JSON 后选择内容哈希版本。
 
 分步排练中粘贴一个 `{name,steps}` 用例。点击 **Run next step** 查看预期、实际、规则和状态；每次从初态重放用例前缀，独立于持久 HTTP 会话。示例默认故意使用错误预期，便于观察差异。**Reset case** 清空检查进度。
+
+`run --junit results.xml` 可用于 CI，退出码 0 表示通过，1 表示断言失败，2 表示输入或操作无效。`--html report.html` 生成可离线打开的报告。场景、环境、用例均只使用明确传入的合成 JSON 值。
 
 ## 输入完整性
 

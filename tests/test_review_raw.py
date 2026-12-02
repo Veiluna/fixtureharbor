@@ -81,3 +81,29 @@ class RawWorkbenchReview(unittest.TestCase):
         status, value = self.api("run", payload)
         self.assertEqual(status, 400)
         self.assertIn("duplicate JSON key", value["error"])
+
+    def test_report_resolves_explicit_values_once(self):
+        s = sample()
+        s["rules"][0]["response"]["body"] = "${value}"
+        version = self.store.add(s)
+        case = {
+            "name": "single expansion",
+            "steps": [
+                {
+                    "request": {"method": "POST", "path": "/orders"},
+                    "expect": {"body": "${value}"},
+                }
+            ],
+        }
+        payload = {
+            "version": version,
+            "case_source": json.dumps(case),
+            "environment_source": json.dumps({"value": "literal ${missing}"}),
+        }
+        status, result = self.api("run", payload)
+        self.assertEqual(status, 200, result)
+        self.assertTrue(result["passed"])
+        status, report = self.api("report", payload)
+        self.assertEqual(status, 200, report)
+        self.assertIn("FixtureHarbor / PASS", report["html"])
+        self.assertIn("${missing}", report["html"])

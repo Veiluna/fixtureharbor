@@ -49,6 +49,9 @@ def main(argv=None):
     p = sub.add_parser("resolve", help="resolve explicit synthetic environment JSON")
     p.add_argument("document")
     p.add_argument("environment")
+    sub.choices["run"].add_argument(
+        "--html", help="write standalone offline HTML report"
+    )
     sub.choices["run"].add_argument("--junit", help="write JUnit XML")
     for command in ("validate", "match", "run", "serve"):
         sub.choices[command].add_argument(
@@ -108,6 +111,10 @@ def main(argv=None):
                 read(args.cases),
                 read(args.env) if args.env else {},
             )
+            if args.html:
+                from .reporting import html_report
+
+                artifacts.append((args.html, html_report(result).encode("utf-8")))
             if args.junit:
                 from .reporting import junit
 

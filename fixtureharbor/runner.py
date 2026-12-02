@@ -61,6 +61,15 @@ def run_case(scenario, case):
 
 def run_suite(scenario, cases, environment=None):
     validate_json(cases)
+    return _run_cases(scenario, cases, environment)
+
+
+def run_single_case_suite(scenario, case, environment=None):
+    validate_json(case)
+    return _run_cases(scenario, [case], environment)
+
+
+def _run_cases(scenario, cases, environment):
     if not isinstance(cases, list) or not cases:
         raise Invalid("cases must be a nonempty array")
     from .environment import resolve, validate_environment
