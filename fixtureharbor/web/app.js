@@ -94,7 +94,7 @@ async function run(all) {
     const stamp = epoch;
     const result = await api("run", {
       version: $("version").value, case_source: $("case").value,
-      limit: all ? null : cursor + 1 
+      limit: all ? null : cursor + 1 , environment_source: $("environment").value
     });
     if (stamp !== epoch) return;
     const end = result.steps.length;
@@ -114,3 +114,5 @@ $("case").value = pretty({name: "Synthetic order contract", steps: [{
   request: {method: "POST", path: "/orders"},
   expect: {status: 200, body: {id: "order-demo", total: 40}}
 }]});
+
+$("environment").addEventListener("input", reset);

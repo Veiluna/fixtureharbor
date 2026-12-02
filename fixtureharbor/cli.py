@@ -46,12 +46,28 @@ def main(argv=None):
     p.add_argument("--db", default="fixtureharbor.sqlite3")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
+    p = sub.add_parser("resolve", help="resolve explicit synthetic environment JSON")
+    p.add_argument("document")
+    p.add_argument("environment")
+    for command in ("validate", "match", "run", "serve"):
+        sub.choices[command].add_argument(
+            "--env", help="explicit synthetic JSON values"
+        )
     args = parser.parse_args(argv)
+
+    def document(path):
+        value = read(path)
+        if getattr(args, "env", None):
+            from .environment import resolve
+
+            value = resolve(value, read(args.env))
+        return value
+
     try:
         if args.command == "validate":
-            emit({"valid": True, "name": validate(read(args.scenario))["name"]})
+            emit({"valid": True, "name": validate(document(args.scenario))["name"]})
         elif args.command == "match":
-            emit(Engine(read(args.scenario)).step(read(args.request)))
+            emit(Engine(document(args.scenario)).step(document(args.request)))
         elif args.command == "demo":
             from importlib.resources import files
 
@@ -75,7 +91,7 @@ def main(argv=None):
         elif args.command == "run":
             from .runner import run_suite
 
-            result = run_suite(read(args.scenario), read(args.cases))
+            result = run_suite(document(args.scenario), document(args.cases))
             emit(result)
             return 0 if result["passed"] else 1
         elif args.command in {"import", "versions"}:
@@ -106,8 +122,12 @@ def main(argv=None):
             from .store import Store
             from .server import serve
 
-            version = Store(args.db).add(read(args.scenario))
+            version = Store(args.db).add(document(args.scenario))
             serve(args.db, version, args.host, args.port)
+        elif args.command == "resolve":
+            from .environment import resolve
+
+            emit(resolve(read(args.document), read(args.environment)))
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})

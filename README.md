@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.12.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.12.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.13.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.13.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.12.0
+## Available in v0.13.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -34,6 +34,7 @@ python build.py
 10. Loopback mock server
 11. Browser workbench
 12. Browser step runner
+13. Explicit environments
 
 ## Scenario format
 
@@ -78,6 +79,10 @@ With the mock running, open [the local workbench](http://127.0.0.1:8765/__fixtur
 
 Paste one case object in **Step rehearsal**. **Run next step** runs the case prefix from a fresh initial state, showing only the newly inspected step. **Run all steps** resets and displays all evidence; this isolated runner does not mutate durable HTTP sessions. Changing case text or selected version resets the inspected prefix.
 
+## Explicit synthetic environments
+
+`${name}` is substituted only from an explicitly supplied JSON object, with `--env examples/environment.json` on validate, match, run or serve. A whole-value placeholder preserves JSON types; embedded placeholders require strings. Undefined names fail. `resolve DOCUMENT ENVIRONMENT` emits resolved JSON. Nothing reads operating-system environment variables or files mentioned inside values. Browser cases accept an explicit JSON environment.
+
 ## Boundaries
 
 This is a local, synthetic JSON mock and test tool. It supports exact declarative matching rather than arbitrary executable handlers, real authentication or payment integrations. HTTP sessions are local SQLite records; the browser is an isolated rehearsal view. Review your invented fixtures before exporting them.
@@ -91,3 +96,5 @@ This is a local, synthetic JSON mock and test tool. It supports exact declarativ
 JSON parsing rejects duplicate keys, named non-finite constants and exponent overflow such as `1e999`. Programmatic case entry validates the complete JSON document before execution; invalid input returns exit 2.
 
 The browser sends scenario/case/environment source text to the shared Python parser, retaining repeated-key diagnostics, integers beyond JavaScript's safe range and the `0.0`/`0` distinction. Loaded scenarios and result panels display lossless server-rendered text. The server owns case-prefix slicing.
+
+Python callers supply plain JSON values: null (`None`), booleans, integers, finite floats, Unicode strings, lists and dictionaries with string keys. Each document supports at most 128 nested containers. Cycles, tuples, sets and Python subclasses raise `Invalid`. Repeated references to the same acyclic list or dictionary serialize as repeated JSON values.

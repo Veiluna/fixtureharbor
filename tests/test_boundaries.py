@@ -131,3 +131,36 @@ class ApiBoundary(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join()
+
+
+from fixtureharbor.environment import resolve
+
+
+class ExplicitBoundary(unittest.TestCase):
+    def test_match_resolves_request(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            s = sample()
+            s["rules"][0]["when"]["body"] = {"id": "${id}"}
+            for name, value in [
+                ("s", s),
+                ("r", {"method": "POST", "path": "/orders", "body": {"id": "${id}"}}),
+                ("env", {"id": "demo"}),
+            ]:
+                (p / name).write_text(json.dumps(value))
+            r = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "fixtureharbor",
+                    "match",
+                    str(p / "s"),
+                    str(p / "r"),
+                    "--env",
+                    str(p / "env"),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(json.loads(r.stdout)["matched"])

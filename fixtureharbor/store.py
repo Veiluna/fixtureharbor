@@ -3,7 +3,17 @@
 import hashlib
 import sqlite3
 from contextlib import contextmanager
-from .core import check_unicode, canonical, loads, validate, Invalid, Engine
+from .core import (
+    check_unicode,
+    canonical,
+    loads,
+    validate,
+    validate_json,
+    encode_result,
+    load_receipt,
+    Invalid,
+    Engine,
+)
 
 
 class Store:
@@ -86,10 +96,15 @@ class Store:
         return session_id
 
     def consume(self, session_id, request, key, *, version=None):
+        validate_json(request)
+        return self._consume_parsed_request(session_id, request, key, version=version)
+
+    def _consume_parsed_request(self, session_id, request, key, *, version):
+        """Consume a validated JSON request or an HTTP request with a parsed body."""
         if not isinstance(key, str) or not key or len(key) > 200:
             raise Invalid("receipt key must be 1..200 characters")
         check_unicode(key)
-        fingerprint = canonical(request)
+        fingerprint = encode_result(request)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             pinned_version, state = self._pin(db, session_id, version)
@@ -100,15 +115,15 @@ class Store:
             if receipt:
                 if receipt[0] != fingerprint:
                     raise Invalid("receipt key reused for a different request")
-                return loads(receipt[1])
+                return load_receipt(receipt[1])
             engine = Engine(self.get(pinned_version))
             engine.state = state
-            result = engine.step(request)
+            result = engine._step_parsed_request(request)
             db.execute(
                 "UPDATE sessions SET state=? WHERE id=?", (engine.state, session_id)
             )
             db.execute(
                 "INSERT INTO receipts VALUES (?,?,?,?)",
-                (session_id, key, fingerprint, canonical(result)),
+                (session_id, key, fingerprint, encode_result(result)),
             )
             return result

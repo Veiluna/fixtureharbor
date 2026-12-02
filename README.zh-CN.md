@@ -1,6 +1,6 @@
 # FixtureHarbor 中文上手
 
-[下载 v0.12.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.12.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
+[下载 v0.13.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.13.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
 
 FixtureHarbor 是用于合成 API 合约的本地排练工具，使用 Python 3.11+ 标准库，无需安装依赖。场景和示例订单均为虚构数据，不连接上游服务。
 
@@ -9,7 +9,7 @@ python fixtureharbor.pyz demo
 python -m fixtureharbor run examples/orders.json examples/cases.json
 ```
 
-当版能力：Browser step runner。累计提供前 12 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
+当版能力：Explicit environments。累计提供前 13 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
 
 源码验证与打包：
 
@@ -37,3 +37,5 @@ python fixtureharbor.pyz serve examples/orders.json --port 8765
 浏览器将场景、用例及环境原文交给统一 Python 解析器，保留重复键诊断、大整数以及 `0.0` 与 `0` 的区别。载入场景和结果面板使用服务端无损文本；分步切片也由服务端执行。
 
 JSON 文件使用 UTF-8。字符串和键可含中文及表情符号，未配对的 UTF-16 代理码位会触发校验错误。CLI 对非 ASCII 字符使用 JSON 转义，旧编码终端也能读取完整结果。
+
+直接调用 Python 接口时，接受的类型为 `None`、布尔值、整数、有限浮点数、Unicode 字符串、列表和键为字符串的字典。每份文档最多嵌套 128 层容器。循环引用、元组、集合和内置类型的子类会触发 `Invalid`。同一列表或字典可以在多个位置重复使用。

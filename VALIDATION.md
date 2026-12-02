@@ -1,14 +1,27 @@
-# Validation — v0.12.0
+# Validation — v0.13.0
 
 - New increment acceptance failed before implementation, then cumulative baseline passed.
 - Boundary acceptance failed before hardening, then cumulative regression passed.
-- Python 3.11.17: **35 tests PASS**.
-- Python 3.14: **35 tests PASS**.
+- Python 3.11.17: **45 tests PASS**.
+- Python 3.14: **45 tests PASS**.
 - Ruff format check and Python AST parse: PASS for all source and tests.
-- Reproducible build on Python 3.11 and 3.14: identical SHA256 `762a5efc8dbe48c0d8594a0434da2856af05f5025a55ec2953e34ac0f708dfbe`.
+- Reproducible build on Python 3.11 and 3.14: identical SHA256 `943d4c884beab968b8142b64e4940154b2549e3d29f005abff53a92ad2bbc567`.
 - Attachment moved outside checkout: bundled demo PASS.
 - SQLite version storage: canonical content hashes and restart persistence PASS.
 - Durable session checks: isolated sessions and receipt replay across separate real CLI processes PASS.
 - HTTP checks: real loopback sockets, strict Host/Origin, bounded bodies and no-content responses PASS.
 - Browser: Real Chromium PASS on relocated pyz: import, validation, version selection, step rehearsal and state evidence. No external requests, JavaScript errors or 390px horizontal overflow in the recorded real Chromium run.
 - Release tree and pyz contain no bytecode, local databases, generator tools, credentials or machine paths.
+
+## Unicode and transaction regression checks
+
+- Relocated zipapp on an ASCII-only console: Chinese and supplementary Unicode characters round-trip in JSON; invalid surrogate input produces a structured diagnostic.
+- Native Python: scenario, request, matcher and canonical JSON reject surrogate strings and keys with Invalid. Valid scalar content retains its canonical UTF-8 bytes.
+- SQLite rejects invalid Unicode in content and version IDs with Invalid before writing. Valid non-ASCII scenario hashes agree with the canonical UTF-8 SHA256.
+- Atomic first use: missing key, unreadable request and ambiguous match leave the session ID available to another version. A successful retry replays the receipt across CLI processes.
+- Real loopback HTTP: duplicate keys containing an unpaired surrogate return a JSON error. A later valid request receives the original Unicode response.
+- Real Chromium: invalid surrogate imports show a diagnostic, and a subsequent Unicode scenario imports successfully.
+- Real HTTP depth boundary: standalone 127/128-level scenario, case and HTTP body inputs succeed. A 129-level document receives structured HTTP 400. Object and source-text cases agree. Workbench output wrappers and receipt replay preserve the full successful result.
+- Real Chromium: the 127- and 128-level cases ran to completion with the complete expected response visible, and importing a 129-level scenario displayed a validation error.
+- Strict native JSON: external consumers distinguish tuples from lists and require plain string object keys. Invalid types, non-finite numbers, cycles, and excessive nesting raise Invalid. Valid acyclic shared data keeps the established canonical bytes and SHA256.
+- An external Python consumer independently imported the relocated archive and verified that the original document is validated before environment substitution.

@@ -1,6 +1,6 @@
 """Isolated cases with expected/actual evidence for every step."""
 
-from .core import Engine, Invalid, equal, keys, canonical
+from .core import Engine, Invalid, equal, keys, canonical, validate_json
 
 
 def run_case(scenario, case):
@@ -60,6 +60,7 @@ def run_case(scenario, case):
 
 
 def run_suite(scenario, cases):
+    validate_json(cases)
     if not isinstance(cases, list) or not cases:
         raise Invalid("cases must be a nonempty array")
     results = [run_case(scenario, case) for case in cases]

@@ -9,23 +9,75 @@ class Invalid(ValueError):
     """A malformed scenario, request, or operation."""
 
 
+MAX_JSON_DEPTH = 128
+
+
 def check_unicode(value):
-    """Require Unicode scalar values in JSON strings and object member names."""
-    if isinstance(value, str):
-        try:
-            value.encode("utf-8")
-        except UnicodeEncodeError as exc:
-            raise Invalid("JSON strings cannot contain an unpaired surrogate") from exc
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            check_unicode(key)
+    if type(value) is not str:
+        raise Invalid("JSON strings and object keys must be plain strings")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise Invalid("JSON strings cannot contain an unpaired surrogate") from exc
+
+
+def validate_json(value):
+    """Validate an original document at its own root."""
+    _validate_json(value, MAX_JSON_DEPTH)
+
+
+def _validate_json(value, max_depth):
+    ancestors = set()
+
+    def visit(item):
+        kind = type(item)
+        if item is None or kind is bool or kind is int:
+            return
+        if kind is str:
             check_unicode(item)
-    elif isinstance(value, list):
-        for item in value:
-            check_unicode(item)
+            return
+        if kind is float:
+            if not math.isfinite(item):
+                raise Invalid("non-finite JSON number")
+            return
+        if kind is not list and kind is not dict:
+            raise Invalid("expected a plain JSON value")
+        marker = id(item)
+        if marker in ancestors:
+            raise Invalid("cyclic JSON container")
+        if max_depth is not None and len(ancestors) >= max_depth:
+            raise Invalid("JSON exceeds 128 nested containers")
+        ancestors.add(marker)
+        if kind is dict:
+            for name, child in item.items():
+                check_unicode(name)
+                visit(child)
+        else:
+            for child in item:
+                visit(child)
+        ancestors.remove(marker)
+
+    try:
+        visit(value)
+    except RecursionError as exc:
+        raise Invalid("JSON nesting exceeds the available stack") from exc
 
 
 def loads(text):
+    return _decode_json(text, MAX_JSON_DEPTH)
+
+
+def load_envelope(text):
+    """Transport wraps each input document in one additional object."""
+    return _decode_json(text, MAX_JSON_DEPTH + 1)
+
+
+def load_receipt(text):
+    """Read generated evidence, preserving JSON integrity without an input depth cap."""
+    return _decode_json(text, None)
+
+
+def _decode_json(text, max_depth):
     def finite_float(text):
         value = float(text)
         if not math.isfinite(value):
@@ -50,23 +102,27 @@ def loads(text):
                 Invalid("non-finite JSON: " + value)
             ),
         )
-        check_unicode(document)
+        _validate_json(document, max_depth)
         return document
     except (ValueError, TypeError, RecursionError) as exc:
         raise Invalid(str(exc)) from exc
 
 
 def canonical(value):
+    validate_json(value)
+    return encode_result(value)
+
+
+def encode_result(value):
+    """Encode validated data or application-generated evidence using canonical bytes."""
     try:
-        document = json.dumps(
+        return json.dumps(
             value,
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),
             allow_nan=False,
         )
-        check_unicode(document)
-        return document
     except (ValueError, TypeError, RecursionError) as exc:
         raise Invalid(str(exc)) from exc
 
@@ -141,7 +197,11 @@ def validate(scenario):
 
 
 def validate_request(request):
-    canonical(request)
+    validate_json(request)
+    _validate_request_fields(request)
+
+
+def _validate_request_fields(request):
     keys(request, {"method", "path", "body", "query", "headers"}, "request")
     if "headers" in request:
         headers(request["headers"])
@@ -226,7 +286,11 @@ class Engine:
         )
 
     def step(self, request):
-        validate_request(request)
+        validate_json(request)
+        return self._step_parsed_request(request)
+
+    def _step_parsed_request(self, request):
+        _validate_request_fields(request)
         before = self.state
         candidates = [
             r

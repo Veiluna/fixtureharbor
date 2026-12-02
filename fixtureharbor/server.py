@@ -7,7 +7,7 @@ import sqlite3
 from importlib.resources import files
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
-from .core import Invalid, loads, canonical, keys
+from .core import Invalid, loads, load_envelope, encode_result, keys
 from .store import Store
 
 MAX_BODY = 1024 * 1024
@@ -57,7 +57,7 @@ def create_server(db, version, host="127.0.0.1", port=8765):
             pass
 
         def reply(self, status, value, extra=None):
-            body = b"" if status in {204, 304} else canonical(value).encode("utf-8")
+            body = b"" if status in {204, 304} else encode_result(value).encode("utf-8")
             self.send_response(status)
             response_headers = {"content-type": "application/json; charset=utf-8"}
             response_headers.update(
@@ -101,7 +101,7 @@ def create_server(db, version, host="127.0.0.1", port=8765):
 
         def workbench(self, path, data):
             if self.command == "POST":
-                payload = loads(data.decode("utf-8"))
+                payload = load_envelope(data.decode("utf-8"))
                 if not isinstance(payload, dict):
                     raise Invalid("workbench payload must be an object")
             if (
@@ -159,6 +159,11 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                         raise Invalid("limit must be a positive integer or null")
                     case = dict(case, steps=case["steps"][:limit])
                 scenario = store.get(payload["version"])
+                from .environment import resolve
+
+                values = source_document(payload, "environment", {})
+                scenario = resolve(scenario, values)
+                case = resolve(case, values)
                 result = run_case(scenario, case)
                 return self.reply(200, result_display(result, total))
             return self.reply(404, {"error": "unknown workbench operation"})
@@ -187,7 +192,7 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                     except UnicodeError as exc:
                         raise Invalid("body must be UTF-8 JSON") from exc
                 sid = self.headers.get("X-Fixture-Session", "default")
-                result = store.consume(
+                result = store._consume_parsed_request(
                     sid,
                     request,
                     self.headers.get("X-Fixture-Key") or uuid.uuid4().hex,
