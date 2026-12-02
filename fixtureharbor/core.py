@@ -86,7 +86,7 @@ def validate(scenario):
             raise Invalid("rule ids must be unique nonempty strings")
         ids.add(rid)
         when = rule.get("when")
-        keys(when, {"method", "path", "body"}, "when")
+        keys(when, {"method", "path", "body", "query"}, "when")
         validate_request(when)
         response = rule.get("response")
         keys(response, {"status", "body", "headers"}, "response")
@@ -119,7 +119,9 @@ def validate(scenario):
 
 def validate_request(request):
     canonical(request)
-    keys(request, {"method", "path", "body"}, "request")
+    keys(request, {"method", "path", "body", "query"}, "request")
+    if "query" in request:
+        query(request["query"])
     if not isinstance(request.get("method"), str) or not request["method"].isalpha():
         raise Invalid("request.method required")
     if (
@@ -143,10 +145,22 @@ def equal(left, right):
     return left == right
 
 
+def query(value):
+    if not isinstance(value, dict) or any(
+        not isinstance(k, str)
+        or not isinstance(v, list)
+        or any(not isinstance(x, str) for x in v)
+        for k, v in value.items()
+    ):
+        raise Invalid("query must map names to ordered arrays of strings")
+    return value
+
+
 def matches(when, request):
     return (
         when["method"].upper() == request["method"].upper()
         and when["path"] == request["path"]
+        and ("query" not in when or query(when["query"]) == request.get("query", {}))
         and (
             "body" not in when
             or ("body" in request and equal(when["body"], request["body"]))
