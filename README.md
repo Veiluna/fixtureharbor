@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.5.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.5.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.6.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.6.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -13,20 +13,21 @@ The standalone demo uses bundled, invented ecommerce data (currency `SYN`, order
 ## From source
 
 ```sh
-python -m fixtureharbor match examples/orders.json examples/create-request.json
+python -m fixtureharbor run examples/orders.json examples/cases.json
 python -m unittest discover -s tests -v
 python build.py
 ```
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.5.0
+## Available in v0.6.0
 
 1. Declarative matching
 2. Strict JSON values
 3. Repeated query values
 4. Case-insensitive headers
 5. State machines
+6. Case runner
 
 ## Scenario format
 
@@ -40,6 +41,10 @@ Header names are case-insensitive; values compare exactly. Request header constr
 
 Optional `states` and `initial` define a state machine (default state `default`). A rule may specify `state` and `next`; omitting `state` makes it available in every state. A miss preserves state. Unknown transition destinations fail validation.
 
+## Cases and evidence
+
+`cases.json` is an array of `{name,steps}`. Each step has `request` and optional `expect`: `status`, `body`, `headers`, `state`, `rule`, `matched`. Assertions compare strict JSON values; `headers` in expectations compares the full response header object. Each case uses a fresh initial state. Failures include expected and actual values, presence, rule id and before/after state. Exit 0 means pass, 1 means assertion failure, 2 means invalid input or operation.
+
 ## Boundaries
 
 FixtureHarbor matches synthetic requests against local JSON rules.
@@ -47,3 +52,7 @@ FixtureHarbor matches synthetic requests against local JSON rules.
 ## Architecture and contributing
 
 `core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+
+## Input integrity
+
+JSON parsing rejects duplicate keys, named non-finite constants and exponent overflow such as `1e999`. Programmatic case entry validates the complete JSON document before execution; invalid input returns exit 2.

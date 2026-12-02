@@ -32,3 +32,18 @@ class ValidationBoundary(unittest.TestCase):
             s["rules"][0]["response"]["status"] = status
             with self.assertRaisesRegex(Invalid, "body"):
                 validate(s)
+
+
+from fixtureharbor.runner import run_case
+
+
+class RunnerBoundary(unittest.TestCase):
+    def test_malformed_cases(self):
+        for case in [
+            {"name": "empty", "steps": []},
+            {"name": "", "steps": [{}]},
+            {"name": "missing", "steps": [{}]},
+        ]:
+            with self.subTest(case=case):
+                with self.assertRaises(Invalid):
+                    run_case(sample(), case)

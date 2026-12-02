@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 
 
 class Invalid(ValueError):
@@ -25,6 +26,12 @@ def check_unicode(value):
 
 
 def loads(text):
+    def finite_float(text):
+        value = float(text)
+        if not math.isfinite(value):
+            raise Invalid("non-finite JSON number: " + text)
+        return value
+
     def pairs(items):
         result = {}
         for key, value in items:
@@ -38,6 +45,7 @@ def loads(text):
         document = json.loads(
             text,
             object_pairs_hook=pairs,
+            parse_float=finite_float,
             parse_constant=lambda value: (_ for _ in ()).throw(
                 Invalid("non-finite JSON: " + value)
             ),

@@ -27,6 +27,9 @@ def main(argv=None):
     p.add_argument("scenario")
     p.add_argument("request")
     sub.add_parser("demo", help="run the bundled synthetic order example")
+    p = sub.add_parser("run", help="run isolated multi-step cases")
+    p.add_argument("scenario")
+    p.add_argument("cases")
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -41,7 +44,24 @@ def main(argv=None):
                 .joinpath("data", "orders.json")
                 .read_text(encoding="utf-8")
             )
-            emit(Engine(scenario).step({"method": "POST", "path": "/orders"}))
+            from .runner import run_suite
+
+            emit(
+                run_suite(
+                    scenario,
+                    loads(
+                        files("fixtureharbor")
+                        .joinpath("data", "cases.json")
+                        .read_text(encoding="utf-8")
+                    ),
+                )
+            )
+        elif args.command == "run":
+            from .runner import run_suite
+
+            result = run_suite(read(args.scenario), read(args.cases))
+            emit(result)
+            return 0 if result["passed"] else 1
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})
