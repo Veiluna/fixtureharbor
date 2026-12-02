@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.9.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.9.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.10.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.10.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.9.0
+## Available in v0.10.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -31,6 +31,7 @@ python build.py
 7. Rule priorities
 8. Content-addressed library
 9. Durable sessions
+10. Loopback mock server
 
 ## Scenario format
 
@@ -61,13 +62,21 @@ Version ids are SHA256 over validated canonical UTF-8 JSON (sorted keys, compact
 
 Durable `session VERSION SESSION --db rehearsal.sqlite3` pins a version and stores its state. Add `--request request.json --key unique-intent` to consume a request transactionally. Retrying the same key and request returns the original receipt; reusing it for different content fails. Sessions are isolated, survive process restarts and cannot silently switch versions.
 
+## Local HTTP mock
+
+```sh
+python fixtureharbor.pyz serve examples/orders.json --port 8765
+```
+
+Only numeric IPv4 loopback binds are accepted. No proxy or upstream HTTP client exists. Use `X-Fixture-Session` to isolate state and `X-Fixture-Key` for retry receipts; absent session uses `default`, absent key represents a new intent. Host must exactly match `127.0.0.1:8765` (or the explicit loopback bind), Origin if supplied must be the same origin. Request bodies are limited to 1 MiB, parsed as UTF-8 JSON; duplicate headers and chunked requests are rejected. Use a separate database for separate rehearsals.
+
 ## Boundaries
 
-FixtureHarbor matches synthetic requests against local JSON rules. The CLI pins sessions and stores request receipts in SQLite.
+FixtureHarbor matches synthetic requests against local JSON rules. The local HTTP mock stores each session and request receipt in SQLite.
 
 ## Architecture and contributing
 
-`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching and use temporary SQLite databases. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching and use temporary SQLite databases and real loopback sockets. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
 
 ## Input integrity
 

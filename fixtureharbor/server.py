@@ -1,0 +1,139 @@
+"""Bounded loopback-only mock HTTP service; no upstream client exists."""
+
+import ipaddress
+import json
+import uuid
+import sqlite3
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit, parse_qs
+from .core import Invalid, loads, canonical
+from .store import Store
+
+MAX_BODY = 1024 * 1024
+
+
+def create_server(db, version, host="127.0.0.1", port=8765):
+    try:
+        if not ipaddress.ip_address(host).is_loopback:
+            raise Invalid("only numeric loopback hosts are allowed")
+    except ValueError as exc:
+        raise Invalid("only numeric loopback hosts are allowed") from exc
+    if ":" in host:
+        raise Invalid("use IPv4 loopback, for example 127.0.0.1")
+    store = Store(db)
+    store.get(version)
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "FixtureHarbor"
+
+        def log_message(self, *args):
+            pass
+
+        def reply(self, status, value, extra=None):
+            body = b"" if status in {204, 304} else canonical(value).encode("utf-8")
+            self.send_response(status)
+            response_headers = {"content-type": "application/json; charset=utf-8"}
+            response_headers.update(
+                {key.lower(): value for key, value in (extra or {}).items()}
+            )
+            for key, val in response_headers.items():
+                self.send_header(key, val)
+            if status not in {204, 304}:
+                self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def guard(self):
+            expected = f"{host}:{self.server.server_port}"
+            if self.headers.get_all("Host") != [expected]:
+                raise Invalid("Host must exactly match loopback address and port")
+            if len(self.headers.get_all("Origin", [])) > 1:
+                raise Invalid("duplicate Origin")
+            origin = self.headers.get("Origin")
+            if origin is not None and origin != "http://" + expected:
+                raise Invalid("cross-origin requests are forbidden")
+            if self.headers.get("Transfer-Encoding"):
+                raise Invalid("Transfer-Encoding is unsupported")
+            values = self.headers.get_all("Content-Length", [])
+            if len(values) > 1:
+                raise Invalid("duplicate Content-Length")
+            try:
+                length = int(values[0]) if values else 0
+            except ValueError as exc:
+                raise Invalid("invalid Content-Length") from exc
+            if length < 0 or length > MAX_BODY:
+                raise Invalid("body exceeds 1 MiB limit")
+            self.connection.settimeout(5)
+            data = self.rfile.read(length)
+            if len(data) != length:
+                raise Invalid("incomplete body")
+            return data
+
+        def handle_request(self):
+            try:
+                data = self.guard()
+                parsed = urlsplit(self.path)
+                if parsed.scheme or parsed.netloc:
+                    raise Invalid("absolute request URLs are forbidden")
+                request = {
+                    "method": self.command,
+                    "path": parsed.path,
+                    "query": parse_qs(parsed.query, keep_blank_values=True),
+                    "headers": {},
+                }
+                for key, val in self.headers.items():
+                    if key.lower() in request["headers"]:
+                        raise Invalid("conflicting repeated request header: " + key)
+                    request["headers"][key.lower()] = val
+                if data:
+                    try:
+                        request["body"] = loads(data.decode("utf-8"))
+                    except UnicodeError as exc:
+                        raise Invalid("body must be UTF-8 JSON") from exc
+                sid = self.headers.get("X-Fixture-Session", "default")
+                result = store.consume(
+                    sid,
+                    request,
+                    self.headers.get("X-Fixture-Key") or uuid.uuid4().hex,
+                    version=version,
+                )
+                response = result["response"]
+                self.reply(
+                    response["status"], response.get("body"), response.get("headers")
+                )
+            except (
+                Invalid,
+                ValueError,
+                OSError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                sqlite3.Error,
+            ) as exc:
+                self.close_connection = True
+                self.reply(400, {"error": str(exc)})
+
+        do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = (
+            handle_request
+        )
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.daemon_threads = True
+    return server
+
+
+def serve(db, version, host="127.0.0.1", port=8765):
+    server = create_server(db, version, host, port)
+    print(
+        json.dumps({"url": f"http://{host}:{server.server_port}", "version": version}),
+        flush=True,
+    )
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

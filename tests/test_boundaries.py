@@ -47,3 +47,63 @@ class RunnerBoundary(unittest.TestCase):
             with self.subTest(case=case):
                 with self.assertRaises(Invalid):
                     run_case(sample(), case)
+
+
+from fixtureharbor.server import create_server
+from fixtureharbor.store import Store
+import threading, http.client, socket
+
+
+class HttpBoundary(unittest.TestCase):
+    def test_wire_and_origins(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = Path(d) / "b.db"
+            s = sample()
+            s["rules"][0]["response"]["headers"] = {
+                "content-type": "application/vnd.synthetic+json"
+            }
+            no = copy.deepcopy(s["rules"][0])
+            no["id"] = "empty"
+            no["when"]["path"] = "/empty"
+            no["response"] = {"status": 204}
+            s["rules"].append(no)
+            st = Store(db)
+            version = st.add(s)
+            server = create_server(db, version, port=0)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                c = http.client.HTTPConnection(
+                    "127.0.0.1", server.server_port, timeout=5
+                )
+                c.request("POST", "/orders")
+                r = c.getresponse()
+                self.assertEqual(r.status, 201)
+                self.assertEqual(
+                    len([h for h in r.getheaders() if h[0].lower() == "content-type"]),
+                    1,
+                )
+                r.read()
+                c.request("POST", "/empty")
+                r = c.getresponse()
+                self.assertEqual(r.status, 204)
+                self.assertIsNone(r.getheader("Content-Length"))
+                self.assertEqual(r.read(), b"")
+                c.close()
+                for headers in [
+                    {"Host": "foreign.invalid"},
+                    {"Origin": "null"},
+                    {"Content-Length": "1048577"},
+                ]:
+                    c = http.client.HTTPConnection(
+                        "127.0.0.1", server.server_port, timeout=5
+                    )
+                    c.request("POST", "/orders", headers=headers)
+                    r = c.getresponse()
+                    self.assertEqual(r.status, 400)
+                    r.read()
+                    c.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()

@@ -41,6 +41,11 @@ def main(argv=None):
     p.add_argument("--request")
     p.add_argument("--key")
     p.add_argument("--db", default="fixtureharbor.sqlite3")
+    p = sub.add_parser("serve", help="serve loopback mock HTTP")
+    p.add_argument("scenario")
+    p.add_argument("--db", default="fixtureharbor.sqlite3")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -97,6 +102,12 @@ def main(argv=None):
                         args.session, request, args.key, version=args.version
                     )
                 )
+        elif args.command == "serve":
+            from .store import Store
+            from .server import serve
+
+            version = Store(args.db).add(read(args.scenario))
+            serve(args.db, version, args.host, args.port)
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})
