@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.7.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.7.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.8.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.8.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.7.0
+## Available in v0.8.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -29,6 +29,7 @@ python build.py
 5. State machines
 6. Case runner
 7. Rule priorities
+8. Content-addressed library
 
 ## Scenario format
 
@@ -48,13 +49,22 @@ Optional `states` and `initial` define a state machine (default state `default`)
 
 `priority` is an integer, default 0; the highest priority wins. Multiple matches at the same highest priority report an ambiguity before changing state. Rule array order never breaks a tie.
 
+## Immutable library
+
+```sh
+python fixtureharbor.pyz import examples/orders.json --db rehearsal.sqlite3
+python fixtureharbor.pyz versions --db rehearsal.sqlite3
+```
+
+Version ids are SHA256 over validated canonical UTF-8 JSON (sorted keys, compact separators; array order retained). Whitespace and object key ordering do not produce new versions; changing content does.
+
 ## Boundaries
 
-FixtureHarbor matches synthetic requests against local JSON rules.
+FixtureHarbor matches synthetic requests against local JSON rules. Imported scenario versions live in a local SQLite database.
 
 ## Architecture and contributing
 
-`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests cover validation and request matching and use temporary SQLite databases. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
 
 ## Input integrity
 

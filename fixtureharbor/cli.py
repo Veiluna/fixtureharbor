@@ -30,6 +30,11 @@ def main(argv=None):
     p = sub.add_parser("run", help="run isolated multi-step cases")
     p.add_argument("scenario")
     p.add_argument("cases")
+    p = sub.add_parser("import", help="validate and store content-addressed version")
+    p.add_argument("scenario")
+    p.add_argument("--db", default="fixtureharbor.sqlite3")
+    p = sub.add_parser("versions", help="list stored versions")
+    p.add_argument("--db", default="fixtureharbor.sqlite3")
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -62,6 +67,15 @@ def main(argv=None):
             result = run_suite(read(args.scenario), read(args.cases))
             emit(result)
             return 0 if result["passed"] else 1
+        elif args.command in {"import", "versions"}:
+            from .store import Store
+
+            store = Store(args.db)
+            emit(
+                {"version": store.add(read(args.scenario))}
+                if args.command == "import"
+                else store.versions()
+            )
         return 0
     except (Invalid, OSError, KeyError, TypeError, UnicodeError, sqlite3.Error) as exc:
         emit({"error": str(exc)})
