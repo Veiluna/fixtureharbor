@@ -165,6 +165,9 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                 scenario = resolve(scenario, values)
                 case = resolve(case, values)
                 result = run_case(scenario, case)
+                from .coverage import coverage
+
+                result["coverage"] = coverage(scenario, {"cases": [result]})
                 return self.reply(200, result_display(result, total))
             if path == "/__fixtureharbor/compare" and self.command == "POST":
                 from .compare import compare

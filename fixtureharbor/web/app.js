@@ -102,7 +102,7 @@ async function run(all) {
     const end = result.steps.length;
     for (let index = cursor; index < end; index++) showStep(result.steps[index]);
     cursor = end;
-    
+    $("coverage").textContent = result.coverage_text;
     $("run-title").textContent = result.passed ? "All assertions passed" : "Review the difference";
     $("progress").textContent = cursor + " / " + result.total_steps + " steps inspected";
   } finally { running = false; }

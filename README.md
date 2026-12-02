@@ -1,6 +1,6 @@
 # FixtureHarbor
 
-[Download v0.15.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.15.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
+[Download v0.16.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v0.16.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
 **A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
@@ -20,7 +20,7 @@ python build.py
 
 `build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-## Available in v0.15.0
+## Available in v0.16.0
 
 1. Declarative matching
 2. Strict JSON values
@@ -37,6 +37,7 @@ python build.py
 13. Explicit environments
 14. Data-driven cases
 15. Version comparison
+16. Coverage
 
 ## Scenario format
 
@@ -90,6 +91,8 @@ A table case adds `rows:[{name:value},...]`; each row merges the explicit enviro
 ## Compare versions
 
 `compare examples/orders.json examples/orders-changed.json` reports added/removed/changed rules, exact field values and missing-vs-present markers, including responses, priorities and state transitions. The browser **Version comparison** uses stored hashes.
+
+Suite results include rule hit counts, unhit ids, unmatched request evidence and committed state transition counts. Coverage is derived from real engine results; an unmatched request is not a transition hit. Browser rehearsal shows the same summary.
 
 ## Boundaries
 

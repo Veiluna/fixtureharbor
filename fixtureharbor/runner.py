@@ -68,13 +68,14 @@ def run_suite(scenario, cases, environment=None):
     environment = {} if environment is None else environment
     validate_environment(environment)
     results = []
+    resolved_scenarios = []
     for case in cases:
         if not isinstance(case, dict):
             raise Invalid("case must be an object")
         if "rows" not in case:
-            results.append(
-                run_case(resolve(scenario, environment), resolve(case, environment))
-            )
+            document = resolve(scenario, environment)
+            resolved_scenarios.append(document)
+            results.append(run_case(document, resolve(case, environment)))
             continue
         keys(case, {"name", "steps", "rows"}, "table case")
         if "name" not in case or "steps" not in case:
@@ -85,7 +86,18 @@ def run_suite(scenario, cases, environment=None):
             validate_environment(row)
             row = environment | row
             expanded = resolve({"name": case["name"], "steps": case["steps"]}, row)
-            row_result = run_case(resolve(scenario, row), expanded)
+            document = resolve(scenario, row)
+            resolved_scenarios.append(document)
+            row_result = run_case(document, expanded)
             row_result["name"] += " [row " + str(index + 1) + "]"
             results.append(row_result)
-    return {"passed": all(r["passed"] for r in results), "cases": results}
+    result = {"passed": all(r["passed"] for r in results), "cases": results}
+    from .coverage import coverage
+
+    catalog = {
+        rule["id"]: rule
+        for document in resolved_scenarios
+        for rule in document["rules"]
+    }
+    result["coverage"] = coverage({"rules": list(catalog.values())}, result)
+    return result
