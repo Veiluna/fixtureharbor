@@ -213,6 +213,10 @@ def state_routes(scenario, **options):
     ]
 
 
+def state_switches(scenario, **options):
+    return [edge for edge in edges(scenario) if edge["from"] != edge["to"]]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -230,4 +234,5 @@ FEATURES = {
     "no-incoming": no_incoming,
     "state-matrix": state_matrix,
     "state-routes": state_routes,
+    "state-switches": state_switches,
 }
