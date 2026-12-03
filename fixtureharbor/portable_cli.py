@@ -14,7 +14,7 @@ COMMANDS = (
 )
 HAS_AUDIT = True
 HAS_PREVIEW = True
-HAS_GATE = False
+HAS_GATE = True
 HAS_REPORT = False
 
 

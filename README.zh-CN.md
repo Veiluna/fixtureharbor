@@ -1,11 +1,11 @@
-# FixtureHarbor v3.7.0 — Suite-level failure summaries / 套件失败摘要
+# FixtureHarbor v3.8.0 — New-failure CI gate / 新增失败门禁
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.7.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.8.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python fixtureharbor.pyz receipt-demo
+python fixtureharbor.pyz receipt-demo --gate
 ```
 
 Use your own local data / 使用自己的本地数据：

@@ -77,7 +77,7 @@ All suites and cases start from the scenario initial state. Table-case expansion
 Run the plan again with changed explicit local inputs and a new `--receipt after.json` path. Rename the first receipt to `before.json`. Copy only `fixtureharbor.pyz`, before.json, and after.json into a second directory:
 
 ```sh
-python fixtureharbor.pyz receipt-diff before.json after.json -o changes.json
+python fixtureharbor.pyz receipt-diff before.json after.json -o changes.json --gate
 ```
 
 Neither original inputs nor a running server are needed for this command. Never overwrite or edit a receipt. SHA256 checks validate content integrity, not trust in its author.
@@ -85,7 +85,7 @@ Neither original inputs nor a running server are needed for this command. Never 
 The same entry point also reads native v2 `-o` results directly:
 
 ```sh
-python fixtureharbor.pyz receipt-diff before-result.json after-result.json -o native-changes.json
+python fixtureharbor.pyz receipt-diff before-result.json after-result.json -o native-changes.json --gate
 ```
 
 Native FixtureHarbor v2 reports have no integrity checksum or request-sequence identities. The reader retains observed suite counts. Step comparisons with missing identity evidence emit `comparable: false`, `new_failure: null` and `recovered: null`. In v3.8 and later the gate exits 2 for these comparisons. Native v3 results include a checksum, the SHA256 of the complete request prefix through each step, and the assertion identity. Different request prefixes, assertions or suite configurations make response steps incomparable. Policy rows match by suite and check name. Each carries `kind: policy` and `check`; additions and removals emit `policy_added` and `policy_removed`. Their verdict comparison uses the case selection and that check’s configuration. Policy rows omit HTTP response fields. Identity hashes exclude original bodies and headers but do not anonymize data.

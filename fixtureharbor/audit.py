@@ -346,3 +346,9 @@ def summarize(result):
         }
         for name in names
     ]
+
+
+def gate(result):
+    if any(not row["comparable"] for row in result["steps"]):
+        return 2
+    return int(any(row.get("new_failure", False) for row in result["steps"]))
