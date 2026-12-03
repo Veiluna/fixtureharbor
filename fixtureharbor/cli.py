@@ -75,6 +75,11 @@ def main(argv=None):
     p.add_argument("cases")
     p.add_argument("scenarios", nargs="+")
     p.add_argument("--env")
+    from .analysis import FEATURES
+    p = sub.add_parser("analyze", help="Offline synthetic scenario diagnostics")
+    p.add_argument("kind", choices=sorted(FEATURES))
+    p.add_argument("scenario", nargs="?", help="omit for bundled synthetic demo")
+    p.add_argument("--cases", help="explicit synthetic cases; demo uses bundled cases")
     args = parser.parse_args(argv)
 
     def document(path):
@@ -86,7 +91,15 @@ def main(argv=None):
         return value
 
     try:
-        if args.command == "validate":
+        if args.command == "analyze":
+            from .analysis import analyze
+            from importlib.resources import files
+            scenario = read(args.scenario) if args.scenario else loads(files("fixtureharbor").joinpath("data/analysis-scenario.json").read_text(encoding="utf-8"))
+            cases = read(args.cases) if args.cases else None
+            if args.scenario is None and args.cases is None:
+                cases = loads(files("fixtureharbor").joinpath("data/analysis-cases.json").read_text(encoding="utf-8"))
+            emit(analyze(scenario, args.kind, cases=cases))
+        elif args.command == "validate":
             emit({"valid": True, "name": validate(document(args.scenario))["name"]})
         elif args.command == "match":
             emit(Engine(document(args.scenario)).step(document(args.request)))

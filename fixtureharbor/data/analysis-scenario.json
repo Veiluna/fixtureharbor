@@ -1,0 +1,96 @@
+{
+  "name": "Synthetic analysis rehearsal",
+  "states": [
+    "ready",
+    "placed",
+    "done",
+    "isolated"
+  ],
+  "initial": "ready",
+  "rules": [
+    {
+      "id": "create",
+      "state": "ready",
+      "next": "placed",
+      "when": {
+        "method": "POST",
+        "path": "/orders"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "synthetic-order"
+        }
+      }
+    },
+    {
+      "id": "create-null",
+      "state": "ready",
+      "next": "placed",
+      "when": {
+        "method": "POST",
+        "path": "/orders",
+        "body": null
+      },
+      "response": {
+        "status": 202
+      }
+    },
+    {
+      "id": "inspect",
+      "state": "placed",
+      "priority": 5,
+      "when": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {
+          "X-Synthetic": "invented"
+        },
+        "query": {
+          "tag": [
+            "demo",
+            "offline"
+          ]
+        }
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "id": "pay",
+      "state": "placed",
+      "next": "done",
+      "when": {
+        "method": "POST",
+        "path": "/pay"
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "id": "idle",
+      "state": "isolated",
+      "when": {
+        "method": "GET",
+        "path": "/idle"
+      },
+      "response": {
+        "status": 204
+      }
+    },
+    {
+      "id": "probe",
+      "state": "ready",
+      "priority": -1,
+      "when": {
+        "method": "GET",
+        "path": "/probe"
+      },
+      "response": {
+        "status": 200
+      }
+    }
+  ]
+}

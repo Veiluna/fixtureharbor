@@ -1,4 +1,40 @@
-# FixtureHarbor 中文上手
+# FixtureHarbor v1.1.0
+
+**Route catalogue / 路由目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+
+## Run this version / 立即运行本版
+
+[Download v1.1.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.1.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+
+The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
+
+```sh
+python fixtureharbor.pyz analyze routes
+```
+
+Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
+5 routes records from 6 synthetic rules. / 从6条合成规则生成5条routes记录。
+
+Verified output excerpt / 已验证输出片段：
+
+```text
+[{"method":"GET","path":"/idle","rules":["idle"]},{"method":"GET","path":"/orders","rules":["inspect"]},{"method":"GET","path":"/probe","rules":["probe"]},{"method":"POST","path":"/orders","rules":["create","create-null"]},{"method":"POST","path":"/pay","rules":["pay"]}]
+```
+
+Second step / 第二步：
+
+```sh
+python fixtureharbor.pyz analyze routes examples/orders.json
+```
+
+Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
+
+提供场景文件时严格验证；用例分析需要显式用例文件。无环境发现。结构状态边只代表可能性，不证明请求可匹配或实际执行。省略 body 与 null、布尔、整数严格区分。
+
+## Cumulative analysis catalogue / 累计诊断目录
+
+- `routes`: Route catalogue / 路由目录
+
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
 

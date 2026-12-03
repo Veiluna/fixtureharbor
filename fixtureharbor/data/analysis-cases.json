@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Synthetic purchase",
+    "steps": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/orders"
+        },
+        "expect": {
+          "rule": "create",
+          "state": "placed"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/pay"
+        },
+        "expect": {
+          "rule": "pay",
+          "state": "done"
+        }
+      }
+    ]
+  }
+]
