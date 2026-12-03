@@ -96,6 +96,23 @@ def query_keys(scenario, **options):
     ]
 
 
+def body_types(scenario, **options):
+    names = {
+        type(None): "null",
+        bool: "boolean",
+        int: "integer",
+        float: "number",
+        str: "string",
+        list: "array",
+        dict: "object",
+    }
+    tally = Counter(
+        "omitted" if "body" not in r["when"] else names[type(r["when"]["body"])]
+        for r in scenario["rules"]
+    )
+    return [{"type": kind, "rules": count} for kind, count in sorted(tally.items())]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -103,4 +120,5 @@ FEATURES = {
     "constraints": constraints,
     "headers": header_names,
     "query-keys": query_keys,
+    "body-types": body_types,
 }

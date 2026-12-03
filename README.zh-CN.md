@@ -1,30 +1,30 @@
-# FixtureHarbor v1.6.0
+# FixtureHarbor v1.7.0
 
-**Query parameter names / query 参数名称** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Body constraint types / body 约束类型** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.6.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.6.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.7.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.7.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze query-keys
+python fixtureharbor.pyz analyze body-types
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-1 query-keys records from 6 synthetic rules. / 从6条合成规则生成1条query-keys记录。
+2 body-types records from 6 synthetic rules. / 从6条合成规则生成2条body-types记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"parameter":"tag","rules":["inspect"]}]
+[{"type":"null","rules":1},{"type":"omitted","rules":5}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze query-keys examples/orders.json
+python fixtureharbor.pyz analyze body-types examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -39,6 +39,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `constraints`: Request constraint inventory / 请求约束目录
 - `headers`: Required header names / 必需 header 名称
 - `query-keys`: Query parameter names / query 参数名称
+- `body-types`: Body constraint types / body 约束类型
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
