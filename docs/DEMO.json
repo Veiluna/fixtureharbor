@@ -1,0 +1,59 @@
+{
+  "format": "fixtureharbor-plan/1",
+  "name": "Portable rehearsal",
+  "source": "offline synthetic rehearsal",
+  "scenario_sha256": "9ad51ff2b8184b8c880ac59b3ea6af084b25132f8425ac1c5e087cf5e21fe7ab",
+  "passed": true,
+  "suites": [
+    {
+      "name": "smoke",
+      "config": {
+        "name": "smoke"
+      },
+      "cases": [
+        {
+          "name": "probe-case",
+          "passed": true,
+          "steps": [
+            {
+              "index": 1,
+              "passed": true,
+              "rule": "probe",
+              "matched": true,
+              "status": 200,
+              "state": "done",
+              "assertion": "7cd85494eb375cc958155aca095fd0bae01e24f777c4ce4059e2edb82324618c"
+            }
+          ]
+        }
+      ],
+      "checks": [],
+      "passed": true
+    },
+    {
+      "name": "repeat-isolated",
+      "config": {
+        "name": "repeat-isolated"
+      },
+      "cases": [
+        {
+          "name": "probe-case",
+          "passed": true,
+          "steps": [
+            {
+              "index": 1,
+              "passed": true,
+              "rule": "probe",
+              "matched": true,
+              "status": 200,
+              "state": "done",
+              "assertion": "7cd85494eb375cc958155aca095fd0bae01e24f777c4ce4059e2edb82324618c"
+            }
+          ]
+        }
+      ],
+      "checks": [],
+      "passed": true
+    }
+  ]
+}

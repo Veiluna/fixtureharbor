@@ -1,9 +1,9 @@
-# v1.20.0 — Synthetic scenario handoff
+# v2.0.0
 
-新增：合成场景交接摘要。本版新增独立分析 `handoff`，保留此前所有命令与分析。
+Adds multi-suite-plan to the portable synthetic rehearsal plan and receipt workflow.
 
-New behavior: Synthetic scenario handoff. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
+# Validation v2.0.0
 
-Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (115 / 115 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
+Python 3.11.17: 117 cumulative tests. Python 3.14.7: 117 cumulative tests.
 
-SHA256 `24a461b50a4107a0ffd9fafd5b90530567177bac5cce676d1e4d422bec8e95bc`. Independent review required before publication.
+Current increment red test failed before implementation. Ruff check passed for new modules and cumulative major tests. Both interpreters built byte-identical pyz: `ed576c2c8445415593d2d2ced072fd0fcb27b47a904647aad974e2b80e177317`. Single-pyz empty-directory demo passed under both interpreters. Independent review pending. No browser change in this CLI-only increment.

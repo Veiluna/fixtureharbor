@@ -1,3 +1,41 @@
+# FixtureHarbor v2.0.0 — Portable rehearsal plans / 可携带演练计划
+
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.0.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+
+Single-file demo in an empty directory / 空目录只放一个 pyz：
+
+```sh
+python fixtureharbor.pyz plan-demo
+```
+
+Use your own local data / 使用自己的本地数据：
+
+```sh
+python fixtureharbor.pyz plan plan.json --scenario scenario.json --cases cases.json -o result.json
+```
+
+Each named section records imported evidence; each synthetic suite runs independently. / 分节保存诊断证据，合成套件独立起始。
+
+Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.json)）：
+
+```json
+{
+  "format": "fixtureharbor-plan/1",
+  "passed": true,
+  "first_suite": {
+    "name": "smoke",
+    "checks": [],
+    "passed": true
+  }
+}
+```
+
+[Input schemas and end-to-end workflow / 输入格式与完整流程](docs/PORTABLE.md)
+
+Compatibility / 兼容说明：v2 adds portable JSON plans while keeping all v1.20 commands and data formats. v3 keeps v2 plan inputs and adds checksummed receipts; no database migration is required. New selectors/checks require the release that introduced them. Receipt hashes detect accidental corruption, not authenticity. Incomparable inputs return 2 only when --gate is used; --gate returns 1 for new failures and 0 for no new failures. v2 has no receipt comparison or --gate command.
+
+本工具只运行显式本地数据和合成演练，不访问上游，不发现凭据。演示不代表真实服务测量。结果文件拒绝覆盖输入和已有文件。收据排除原始属性、请求头和正文；名称/配置仍是用户数据，分享前请审查。分享 HTML 仅含计数。
+
 # FixtureHarbor v1.20.0
 
 **Synthetic scenario handoff / 合成场景交接摘要** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
@@ -55,52 +93,147 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `handoff`: Synthetic scenario handoff / 合成场景交接摘要
 
 
-[下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
+[Download v1.0.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
 
-FixtureHarbor 是用于合成 API 合约的本地排练工具，使用 Python 3.11+ 标准库，无需安装依赖。场景和示例订单均为虚构数据，不连接上游服务。
+**A local rehearsal room for synthetic API contracts.** Define declarative JSON scenarios and inspect deterministic results without an upstream service. Pure Python standard library; no installation or account required.
 
 ```sh
 python fixtureharbor.pyz demo
-python -m fixtureharbor run examples/orders.json examples/cases.json
 ```
 
-当版能力：Cross-version regression tracing。累计提供前 20 项真实能力，详见英文首页。JSON 场景按 `method` 与 `path` 匹配声明式规则；校验错误会给出诊断，不会作为成功处理。
+The standalone demo uses bundled, invented ecommerce data (currency `SYN`, order `order-demo`). It reads no process environment, credentials or customer records. Save the download anywhere and run with Python 3.11 or later.
 
-源码验证与打包：
+## From source
 
 ```sh
+python -m fixtureharbor run examples/orders.json examples/cases.json
 python -m unittest discover -s tests -v
 python build.py
 ```
 
-打包结果固定文件顺序、时间和权限，不携带机器路径、字节码或本地数据库。发行附件可移至其他目录直接运行 `demo`。
+`build.py` writes the root `fixtureharbor.pyz` release attachment using sorted members, fixed 2020 timestamps and fixed permissions. Two builds are byte-identical, including on Python 3.11 and newer versions. Source examples are under `examples/`.
 
-启动本地服务与工作台：
+## Available in v1.0.0
+
+1. Declarative matching
+2. Strict JSON values
+3. Repeated query values
+4. Case-insensitive headers
+5. State machines
+6. Case runner
+7. Rule priorities
+8. Content-addressed library
+9. Durable sessions
+10. Loopback mock server
+11. Browser workbench
+12. Browser step runner
+13. Explicit environments
+14. Data-driven cases
+15. Version comparison
+16. Coverage
+17. JUnit and CI
+18. Offline HTML reports
+19. Frozen bundles
+20. Cross-version regression tracing
+
+## Scenario format
+
+A scenario has a unique nonempty `name` and a nonempty `rules` array. Each rule has a unique `id`, a `when` request and a `response` (`status`, optional JSON `body`, optional string `headers`). Methods compare without case; paths are exact and start with `/`. Unknown schema fields and duplicate JSON keys fail validation. JSON input uses UTF-8. Strings and object keys must contain Unicode scalar values. An unpaired UTF-16 surrogate returns a validation error. CLI results use ASCII JSON escapes so names and diagnostics round-trip on legacy terminals. Response statuses are 200–599.
+
+`when.body` is a full JSON equality constraint. Missing, `null`, `false`, `0`, `0.0`, strings, arrays and objects remain distinct; object key ordering does not matter. Omitting the constraint accepts any body.
+
+`query` maps strings to ordered arrays of strings, e.g. `{"tag":["red","blue"],"blank":[""]}`. A present query constraint compares the entire query map, retaining duplicate values, blanks and ordering within each key.
+
+Header names are case-insensitive; values compare exactly. Request header constraints are a subset of actual headers. Conflicting case variants are rejected. HTTP framing headers cannot be overridden by a fixture.
+
+Optional `states` and `initial` define a state machine (default state `default`). A rule may specify `state` and `next`; omitting `state` makes it available in every state. A miss preserves state. Unknown transition destinations fail validation.
+
+## Cases and evidence
+
+`cases.json` is an array of `{name,steps}`. Each step has `request` and optional `expect`: `status`, `body`, `headers`, `state`, `rule`, `matched`. Assertions compare strict JSON values; `headers` in expectations compares the full response header object. Each case uses a fresh initial state. Failures include expected and actual values, presence, rule id and before/after state. Exit 0 means pass, 1 means assertion failure, 2 means invalid input or operation.
+
+`priority` is an integer, default 0; the highest priority wins. Multiple matches at the same highest priority report an ambiguity before changing state. Rule array order never breaks a tie.
+
+## Immutable library
+
+```sh
+python fixtureharbor.pyz import examples/orders.json --db rehearsal.sqlite3
+python fixtureharbor.pyz versions --db rehearsal.sqlite3
+```
+
+Version ids are SHA256 over validated canonical UTF-8 JSON (sorted keys, compact separators; array order retained). Whitespace and object key ordering do not produce new versions; changing content does.
+
+Durable `session VERSION SESSION --db rehearsal.sqlite3` pins a version and stores its state. Add `--request request.json --key unique-intent` to consume a request transactionally. Retrying the same key and request returns the original receipt; reusing it for different content fails. Sessions are isolated, survive process restarts and cannot silently switch versions.
+
+## Local HTTP mock
 
 ```sh
 python fixtureharbor.pyz serve examples/orders.json --port 8765
 ```
 
-打开 http://127.0.0.1:8765/__fixtureharbor/ 。只绑定本机回环地址。浏览器导入 JSON 后选择内容哈希版本。
+Only numeric IPv4 loopback binds are accepted. No proxy or upstream HTTP client exists. Use `X-Fixture-Session` to isolate state and `X-Fixture-Key` for retry receipts; absent session uses `default`, absent key represents a new intent. Host must exactly match `127.0.0.1:8765` (or the explicit loopback bind), Origin if supplied must be the same origin. Request bodies are limited to 1 MiB, parsed as UTF-8 JSON; duplicate headers and chunked requests are rejected. Use a separate database for separate rehearsals.
 
-分步排练中粘贴一个 `{name,steps}` 用例。点击 **Run next step** 查看预期、实际、规则和状态；每次从初态重放用例前缀，独立于持久 HTTP 会话。示例默认故意使用错误预期，便于观察差异。**Reset case** 清空检查进度。
+## Browser workbench
 
-`run --junit results.xml` 可用于 CI，退出码 0 表示通过，1 表示断言失败，2 表示输入或操作无效。`--html report.html` 生成可离线打开的报告。场景、环境、用例均只使用明确传入的合成 JSON 值。
+With the mock running, open [the local workbench](http://127.0.0.1:8765/__fixtureharbor/). Paste scenario JSON, select **Validate & import**, then choose immutable versions from the library. The UI is served from the zipapp itself and works when the attachment is moved away from the checkout. No CDN, analytics or account connection is used. The `/__fixtureharbor/` namespace is reserved for the workbench.
 
-`freeze` 将场景、环境、用例和 SHA256 清单封装；`replay` 逐文件校验后在异目录复现。`trace` 对相同用例批次运行多个场景，定位首个响应或状态偏离。浏览器中选择两个版本后使用 **Use comparison pair** 和 **Locate first deviation**。
+Paste one case object in **Step rehearsal**. **Run next step** runs the case prefix from a fresh initial state, showing only the newly inspected step. **Run all steps** resets and displays all evidence; this isolated runner does not mutate durable HTTP sessions. Changing case text or selected version resets the inspected prefix.
 
-## 输入完整性
+## Explicit synthetic environments
 
-重复 JSON 键、非有限数和 `1e999` 等指数溢出均拒绝处理。程序入口也校验完整用例 JSON；输入无效时退出码为 2。
+`${name}` is substituted only from an explicitly supplied JSON object, with `--env examples/environment.json` on validate, match, run or serve. A whole-value placeholder preserves JSON types; embedded placeholders require strings. Undefined names fail. `resolve DOCUMENT ENVIRONMENT` emits resolved JSON. Nothing reads operating-system environment variables or files mentioned inside values. Browser cases accept an explicit JSON environment.
 
-浏览器将场景、用例及环境原文交给统一 Python 解析器，保留重复键诊断、大整数以及 `0.0` 与 `0` 的区别。载入场景和结果面板使用服务端无损文本；分步切片也由服务端执行。
+A table case adds `rows:[{name:value},...]`; each row merges the explicit environment with its synthetic row values (row values take precedence), resolves placeholders and runs from an independent initial state, with a `[row N]` result name. Try `run examples/orders.json examples/table-cases.json`.
 
-## 输出文件保护
+## Compare versions
 
-CLI 报告及冻结包必须写入已有目录中的新文件。已有文件（含数据库、输入文件和软硬链接别名）、符号链接/重解析路径和输出之间的重名，均在写入前拒绝。所有报告先统一生成，再以不覆盖方式发布；失败时清理由本次操作创建的文件。输出文件系统须支持同目录硬链接，不支持时安全报错。每次运行使用新文件名。JUnit 对全部 XML 1.0 非法字符做可见转义。
+`compare examples/orders.json examples/orders-changed.json` reports added/removed/changed rules, exact field values and missing-vs-present markers, including responses, priorities and state transitions. The browser **Version comparison** uses stored hashes.
 
-冻结前会将场景、环境、用例及清单的完整未压缩总大小，按重放相同的 8 MiB 限制检查，超限时不创建输出。
+Suite results include rule hit counts, unhit ids, unmatched request evidence and committed state transition counts. Coverage is derived from real engine results; an unmatched request is not a transition hit. Browser rehearsal shows the same summary.
 
-JSON 文件使用 UTF-8。字符串和键可含中文及表情符号，未配对的 UTF-16 代理码位会触发校验错误。CLI 对非 ASCII 字符使用 JSON 转义，旧编码终端也能读取完整结果。
+## CI
 
-直接调用 Python 接口时，接受的类型为 `None`、布尔值、整数、有限浮点数、Unicode 字符串、列表和键为字符串的字典。每份文档最多嵌套 128 层容器。循环引用、元组、集合和内置类型的子类会触发 `Invalid`。同一列表或字典可以在多个位置重复使用。
+`run examples/orders.json examples/cases.json --junit results.xml` writes JUnit XML with per-case failures. Exit codes: **0** all assertions passed; **1** valid cases failed assertions; **2** malformed input, ambiguity, missing files or invalid operation. Run `examples/failing-cases.json` for a deliberate failure.
+
+`run examples/orders.json examples/failing-cases.json --html report.html` writes a standalone, offline HTML report (exit 1 expected). All user content is escaped; reports need no server or remote resources. The browser offers **Save offline report**.
+
+## Freeze and reproduce
+
+```sh
+python fixtureharbor.pyz freeze examples/orders.json examples/cases.json rehearsal.fhb --env examples/environment.json
+python fixtureharbor.pyz replay rehearsal.fhb
+```
+
+Copy only `fixtureharbor.pyz` and `rehearsal.fhb` into another directory for the same result. The frozen archive contains exactly scenario, environment, cases and a SHA256 manifest. Replay verifies member names, duplicates, total uncompressed size and every file hash before executing; no extraction occurs. Values are explicit synthetic data and are included in the bundle.
+
+## Trace regressions
+
+```sh
+python fixtureharbor.pyz trace examples/cases.json examples/orders.json examples/orders-changed.json
+```
+
+The first scenario is the baseline. Every later scenario runs the same case batch independently; output identifies the first differing response or state and the first deviating version (exit 1 if any differs). In the browser select a comparison pair, choose **Use comparison pair**, then **Locate first deviation**. Rule-id changes alone do not count as response/state deviations.
+
+![Real browser rehearsal with deliberate expected/actual difference](docs/workbench.png)
+
+## Boundaries
+
+This is a local, synthetic JSON mock and test tool. It supports exact declarative matching rather than arbitrary executable handlers, real authentication or payment integrations. HTTP sessions are local SQLite records; the browser is an isolated rehearsal view. Review your invented fixtures before exporting them.
+
+## Architecture and contributing
+
+`core.py` owns validation, matching and state transitions. Other modules call it rather than implementing alternate matching logic. `cli.py` is the command adapter; `build.py` is the only release builder. Tests are cumulative and use temporary databases plus real loopback sockets. See [AGENTS.md](AGENTS.md) for this repository’s autonomous independent review workflow.
+
+## Input integrity
+
+JSON parsing rejects duplicate keys, named non-finite constants and exponent overflow such as `1e999`. Programmatic case entry validates the complete JSON document before execution; invalid input returns exit 2.
+
+The browser sends scenario/case/environment source text to the shared Python parser, retaining repeated-key diagnostics, integers beyond JavaScript's safe range and the `0.0`/`0` distinction. Loaded scenarios and result panels display lossless server-rendered text. The server owns case-prefix slicing.
+
+## Artifact output safety
+
+CLI report and bundle destinations must be **new files** in existing directories. Existing files (including databases and input aliases), symbolic/reparse paths and colliding output names are rejected before any target is written. All requested report contents are staged first, then published without replacement; a failed publication rolls back files created by that operation. Output filesystems must support same-directory hard links; unsupported filesystems fail safely. Choose fresh filenames for each run. JUnit display fields escape every XML 1.0-forbidden code point.
+
+Freeze checks the complete uncompressed scenario/environment/cases/manifest total against the same 8 MiB replay limit before creating an output. Accepted bundles therefore satisfy replay size constraints.
+
+Python callers supply plain JSON values: null (`None`), booleans, integers, finite floats, Unicode strings, lists and dictionaries with string keys. Each document supports at most 128 nested containers. Cycles, tuples, sets and Python subclasses raise `Invalid`. Repeated references to the same acyclic list or dictionary serialize as repeated JSON values.

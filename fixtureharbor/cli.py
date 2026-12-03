@@ -17,6 +17,14 @@ def emit(value):
 
 
 def main(argv=None):
+    from .portable_cli import COMMANDS, main as portable_main
+    arguments = sys.argv[1:] if argv is None else argv
+    if arguments and arguments[0] in COMMANDS:
+        try:
+            return portable_main(arguments)
+        except (ValueError, OSError, TypeError, KeyError, RecursionError, sqlite3.Error) as error:
+            print(str(error), file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(
         prog="fixtureharbor", description="Local synthetic API fixture workbench"
     )
