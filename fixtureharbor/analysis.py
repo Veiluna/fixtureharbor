@@ -113,6 +113,10 @@ def body_types(scenario, **options):
     return [{"type": kind, "rules": count} for kind, count in sorted(tally.items())]
 
 
+def route_clusters(scenario, **options):
+    return [row for row in routes(scenario) if len(row["rules"]) > 1]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -121,4 +125,5 @@ FEATURES = {
     "headers": header_names,
     "query-keys": query_keys,
     "body-types": body_types,
+    "route-clusters": route_clusters,
 }
