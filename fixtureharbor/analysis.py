@@ -85,10 +85,22 @@ def header_names(scenario, **options):
     ]
 
 
+def query_keys(scenario, **options):
+    grouped = defaultdict(list)
+    for rule in scenario["rules"]:
+        for name in rule["when"].get("query", {}):
+            grouped[name].append(rule["id"])
+    return [
+        {"parameter": name, "rules": sorted(ids)}
+        for name, ids in sorted(grouped.items())
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
     "statuses": statuses,
     "constraints": constraints,
     "headers": header_names,
+    "query-keys": query_keys,
 }
