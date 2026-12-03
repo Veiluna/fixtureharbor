@@ -20,6 +20,7 @@ Optional suite checks (all combine):
 - `forbid_rule`: "probe" — zero hits within the suite.
 - `require_status`: 200 — at least one response with this status.
 - `min_steps`: 1 — executed steps across selected cases.
+- `max_unmatched`: 0 — maximum unmatched steps.
 
 ## Explicit synthetic inputs
 

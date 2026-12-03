@@ -9,7 +9,7 @@
       "name": "smoke",
       "config": {
         "name": "smoke",
-        "min_steps": 1
+        "max_unmatched": 0
       },
       "cases": [
         {
@@ -30,7 +30,7 @@
       ],
       "checks": [
         {
-          "check": "min_steps",
+          "check": "max_unmatched",
           "passed": true
         }
       ],

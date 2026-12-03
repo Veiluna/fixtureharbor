@@ -163,3 +163,14 @@ def minimum_steps(value):
 
 OPTIONS["min_steps"] = minimum_steps
 CHECKS["min_steps"] = lambda evidence, value: len(evidence["steps"]) >= value
+
+
+def maximum_unmatched(value):
+    if type(value) is not int or value < 0:
+        raise Invalid("max_unmatched must be a nonnegative integer")
+
+
+OPTIONS["max_unmatched"] = maximum_unmatched
+CHECKS["max_unmatched"] = lambda evidence, value: (
+    sum(not s["matched"] for s in evidence["steps"]) <= value
+)
