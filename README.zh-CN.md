@@ -1,6 +1,6 @@
-# FixtureHarbor v2.4.0 — Required response status / 必需响应状态
+# FixtureHarbor v2.5.0 — Minimum executed steps / 最少执行步数
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.4.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.5.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,7 +26,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "name": "smoke",
     "checks": [
       {
-        "check": "require_status",
+        "check": "min_steps",
         "passed": true
       }
     ],

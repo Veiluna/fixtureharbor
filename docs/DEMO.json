@@ -9,7 +9,7 @@
       "name": "smoke",
       "config": {
         "name": "smoke",
-        "require_status": 200
+        "min_steps": 1
       },
       "cases": [
         {
@@ -30,7 +30,7 @@
       ],
       "checks": [
         {
-          "check": "require_status",
+          "check": "min_steps",
           "passed": true
         }
       ],

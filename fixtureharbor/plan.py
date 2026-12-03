@@ -154,3 +154,12 @@ OPTIONS["require_status"] = required_status
 CHECKS["require_status"] = lambda evidence, value: any(
     s["status"] == value for s in evidence["steps"]
 )
+
+
+def minimum_steps(value):
+    if type(value) is not int or value < 0:
+        raise Invalid("min_steps must be a nonnegative integer")
+
+
+OPTIONS["min_steps"] = minimum_steps
+CHECKS["min_steps"] = lambda evidence, value: len(evidence["steps"]) >= value

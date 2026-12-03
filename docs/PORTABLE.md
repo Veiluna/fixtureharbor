@@ -19,6 +19,7 @@ Optional suite checks (all combine):
 - `require_rule`: "probe" — at least one hit within the suite.
 - `forbid_rule`: "probe" — zero hits within the suite.
 - `require_status`: 200 — at least one response with this status.
+- `min_steps`: 1 — executed steps across selected cases.
 
 ## Explicit synthetic inputs
 
