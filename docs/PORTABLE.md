@@ -77,7 +77,7 @@ All suites and cases start from the scenario initial state. Table-case expansion
 Run the plan again with changed explicit local inputs and a new `--receipt after.json` path. Rename the first receipt to `before.json`. Copy only `fixtureharbor.pyz`, before.json, and after.json into a second directory:
 
 ```sh
-python fixtureharbor.pyz receipt-diff before.json after.json -o changes.json --gate
+python fixtureharbor.pyz receipt-diff before.json after.json -o changes.json --gate --html report.html
 ```
 
 Neither original inputs nor a running server are needed for this command. Never overwrite or edit a receipt. SHA256 checks validate content integrity, not trust in its author.

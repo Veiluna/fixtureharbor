@@ -1,11 +1,11 @@
-# FixtureHarbor v3.8.0 — New-failure CI gate / 新增失败门禁
+# FixtureHarbor v3.9.0 — Shareable rehearsal summaries / 可分享演练摘要
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.8.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.9.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python fixtureharbor.pyz receipt-demo --gate
+python fixtureharbor.pyz receipt-demo --html report.html
 ```
 
 Use your own local data / 使用自己的本地数据：
@@ -14,7 +14,7 @@ Use your own local data / 使用自己的本地数据：
 python fixtureharbor.pyz plan plan.json --scenario scenario.json --cases cases.json -o result.json --receipt receipt.json
 ```
 
-Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。
+Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。 The command also writes report.html with aggregate counts only. / 同时生成仅含聚合计数的 report.html。
 
 Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.json)）：
 

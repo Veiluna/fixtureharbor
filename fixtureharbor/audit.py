@@ -352,3 +352,20 @@ def gate(result):
     if any(not row["comparable"] for row in result["steps"]):
         return 2
     return int(any(row.get("new_failure", False) for row in result["steps"]))
+
+
+def report(result):
+    import json
+    from html import escape
+
+    safe = {
+        "suites": len(summarize(result)),
+        "new_failures": sum(bool(s.get("new_failure")) for s in result["steps"]),
+        "recovered": sum(bool(s.get("recovered")) for s in result["steps"]),
+        "incomparable": sum(not s["comparable"] for s in result["steps"]),
+    }
+    return (
+        "<!doctype html><html><meta charset=utf-8><title>Rehearsal summary</title><h1>Rehearsal summary</h1><pre>"
+        + escape(json.dumps(safe, sort_keys=True))
+        + "</pre></html>"
+    )

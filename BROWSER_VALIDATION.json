@@ -1,0 +1,19 @@
+{
+  "project": "fixtureharbor",
+  "tag": "v3.9.0",
+  "artifact_sha256": "ce82c7bf54a1d883debb5944b784cb32ef8a87b95834737dca3369a5dd0a932b",
+  "actual_browser": true,
+  "chromium": "159.0.8154.6",
+  "file_load": true,
+  "empty_directory_single_pyz_report_generation": true,
+  "rendered_aggregate_counts": {
+    "incomparable": 0,
+    "new_failures": 2,
+    "recovered": 0,
+    "suites": 2
+  },
+  "external_requests": [],
+  "request_count": 1,
+  "external_resource_elements": 0,
+  "page_errors": []
+}
