@@ -176,6 +176,15 @@ def terminal_states(scenario, **options):
     }
 
 
+def no_incoming(scenario, **options):
+    links = edges(scenario)
+    incoming = {edge["to"] for edge in links}
+    return {
+        "states": sorted(set(states(scenario)) - incoming - {initial(scenario)}),
+        "meaning": "includes self loops as incoming; not equivalent to unreachable",
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -190,4 +199,5 @@ FEATURES = {
     "transitions": transitions,
     "reachable": reachable,
     "terminal-states": terminal_states,
+    "no-incoming": no_incoming,
 }

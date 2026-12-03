@@ -1,30 +1,30 @@
-# FixtureHarbor v1.13.0
+# FixtureHarbor v1.14.0
 
-**States without outgoing rules / 无出边状态** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Noninitial states without incoming edges / 无入边非初始状态** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.13.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.13.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.14.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.14.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze terminal-states
+python fixtureharbor.pyz analyze no-incoming
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-Terminal: done; self-loop only: isolated. / 终止态：done；仅自环态：isolated。
+The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"terminal":["done"],"self_loop_only":["isolated"],"meaning":"implicit self loops count as outgoing edges"}
+{"states":[],"meaning":"includes self loops as incoming; not equivalent to unreachable"}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze terminal-states examples/orders.json
+python fixtureharbor.pyz analyze no-incoming examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -46,6 +46,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `transitions`: Structural state edges / 结构状态边
 - `reachable`: Structurally reachable states / 结构可达状态
 - `terminal-states`: States without outgoing rules / 无出边状态
+- `no-incoming`: Noninitial states without incoming edges / 无入边非初始状态
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
