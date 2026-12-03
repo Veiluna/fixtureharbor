@@ -270,3 +270,6 @@ def case_change(key, a, b, left, right):
 
 
 STRUCTURAL.append(case_change)
+
+
+METRICS["rule_changed"] = lambda a, b: a["rule"] != b["rule"]
