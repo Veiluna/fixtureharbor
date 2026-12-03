@@ -1,30 +1,30 @@
-# FixtureHarbor v1.17.0
+# FixtureHarbor v1.18.0
 
-**State-changing rule index / 状态切换规则索引** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Synthetic case call inventory / 合成用例调用目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.17.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.17.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.18.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.18.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze state-switches
+python fixtureharbor.pyz analyze case-routes
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-3 state-switches records from 6 synthetic rules. / 从6条合成规则生成3条state-switches记录。
+The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"from":"ready","to":"placed","rule":"create"},{"from":"ready","to":"placed","rule":"create-null"},{"from":"placed","to":"done","rule":"pay"}]
+{"source":"executed isolated synthetic cases","calls":[{"method":"POST","path":"/orders","calls":1},{"method":"POST","path":"/pay","calls":1}]}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze state-switches examples/orders.json
+python fixtureharbor.pyz analyze case-routes examples/orders.json --cases examples/cases.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -50,6 +50,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `state-matrix`: Rule-state availability matrix / 规则状态可用矩阵
 - `state-routes`: Available routes by state / 按状态列出可用路由
 - `state-switches`: State-changing rule index / 状态切换规则索引
+- `case-routes`: Synthetic case call inventory / 合成用例调用目录
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)

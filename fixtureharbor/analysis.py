@@ -36,7 +36,8 @@ def buckets(scenario, fields):
 def analyze(scenario, kind, *, cases=None):
     if kind not in FEATURES:
         raise Invalid("unknown analysis: " + str(kind))
-    validate(scenario)
+    if kind not in ("case-routes", "case-coverage"):
+        validate(scenario)
     result = FEATURES[kind](scenario, cases=cases)
     return {
         "analysis": kind,
@@ -217,6 +218,27 @@ def state_switches(scenario, **options):
     return [edge for edge in edges(scenario) if edge["from"] != edge["to"]]
 
 
+def case_routes(scenario, **options):
+    from .runner import run_suite
+
+    cases = options["cases"]
+    if cases is None:
+        raise Invalid("case-routes requires explicit cases")
+    result = run_suite(scenario, cases)
+    tally = Counter(
+        (step["request"]["method"].upper(), step["request"]["path"])
+        for case in result["cases"]
+        for step in case["steps"]
+    )
+    return {
+        "source": "executed isolated synthetic cases",
+        "calls": [
+            {"method": method, "path": path, "calls": count}
+            for (method, path), count in sorted(tally.items())
+        ],
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -235,4 +257,5 @@ FEATURES = {
     "state-matrix": state_matrix,
     "state-routes": state_routes,
     "state-switches": state_switches,
+    "case-routes": case_routes,
 }
