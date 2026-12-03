@@ -1,30 +1,30 @@
-# FixtureHarbor v1.1.0
+# FixtureHarbor v1.2.0
 
-**Route catalogue / 路由目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Method distribution / 方法分布** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.1.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.1.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.2.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.2.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze routes
+python fixtureharbor.pyz analyze methods
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-5 routes records from 6 synthetic rules. / 从6条合成规则生成5条routes记录。
+2 methods records from 6 synthetic rules. / 从6条合成规则生成2条methods记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"method":"GET","path":"/idle","rules":["idle"]},{"method":"GET","path":"/orders","rules":["inspect"]},{"method":"GET","path":"/probe","rules":["probe"]},{"method":"POST","path":"/orders","rules":["create","create-null"]},{"method":"POST","path":"/pay","rules":["pay"]}]
+[{"method":"GET","rules":3},{"method":"POST","rules":3}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze routes examples/orders.json
+python fixtureharbor.pyz analyze methods examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -34,6 +34,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 ## Cumulative analysis catalogue / 累计诊断目录
 
 - `routes`: Route catalogue / 路由目录
+- `methods`: Method distribution / 方法分布
 
 
 [Download v1.0.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+

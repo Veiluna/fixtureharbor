@@ -1,6 +1,6 @@
 """Structural catalogues and explicit synthetic rehearsal diagnostics."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from .core import Invalid, validate
 
@@ -54,6 +54,14 @@ def routes(scenario, **options):
     ]
 
 
+def methods(scenario, **options):
+    tally = Counter(route(rule)[0] for rule in scenario["rules"])
+    return [
+        {"method": method, "rules": count} for method, count in sorted(tally.items())
+    ]
+
+
 FEATURES = {
     "routes": routes,
+    "methods": methods,
 }
