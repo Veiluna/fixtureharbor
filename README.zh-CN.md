@@ -1,6 +1,6 @@
-# FixtureHarbor v2.6.0 — Unmatched step budgets / 未命中预算
+# FixtureHarbor v2.7.0 — All-case final states / 每个用例的终态
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.6.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.7.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,7 +26,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "name": "smoke",
     "checks": [
       {
-        "check": "max_unmatched",
+        "check": "final_state",
         "passed": true
       }
     ],

@@ -21,6 +21,7 @@ Optional suite checks (all combine):
 - `require_status`: 200 — at least one response with this status.
 - `min_steps`: 1 — executed steps across selected cases.
 - `max_unmatched`: 0 — maximum unmatched steps.
+- `final_state`: "done" — every selected case must end here.
 
 ## Explicit synthetic inputs
 

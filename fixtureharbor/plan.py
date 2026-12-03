@@ -174,3 +174,14 @@ OPTIONS["max_unmatched"] = maximum_unmatched
 CHECKS["max_unmatched"] = lambda evidence, value: (
     sum(not s["matched"] for s in evidence["steps"]) <= value
 )
+
+
+def required_final_state(value):
+    named(value, "final_state")
+
+
+OPTIONS["final_state"] = required_final_state
+# Explicit all-case semantics, never an accidental last-case state.
+CHECKS["final_state"] = lambda evidence, value: all(
+    c["steps"][-1]["state"] == value for c in evidence["cases"]
+)
