@@ -239,6 +239,25 @@ def case_routes(scenario, **options):
     }
 
 
+def case_coverage(scenario, **options):
+    from .runner import run_suite
+
+    cases = options["cases"]
+    if cases is None:
+        raise Invalid("case-coverage requires explicit cases")
+    result = run_suite(scenario, cases)
+    coverage = result["coverage"]
+    return {
+        "passed": result["passed"],
+        "catalog_rules": len(coverage["rules"]),
+        "declared_rule_templates": len(scenario["rules"]),
+        "hit": sorted(row["id"] for row in coverage["rules"] if row["hits"]),
+        "unhit": sorted(coverage["unhit"]),
+        "miss_count": len(coverage["misses"]),
+        "source": "executed isolated synthetic cases; no live service",
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -258,4 +277,5 @@ FEATURES = {
     "state-routes": state_routes,
     "state-switches": state_switches,
     "case-routes": case_routes,
+    "case-coverage": case_coverage,
 }

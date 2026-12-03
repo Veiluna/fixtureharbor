@@ -1,30 +1,30 @@
-# FixtureHarbor v1.18.0
+# FixtureHarbor v1.19.0
 
-**Synthetic case call inventory / 合成用例调用目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Observed synthetic coverage gaps / 实测合成用例覆盖差集** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.18.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.18.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.19.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.19.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze case-routes
+python fixtureharbor.pyz analyze case-coverage
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
+2/6 rules hit by executed synthetic cases; 4 unhit. / 实际合成用例命中2/6条规则，4条未命中。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"source":"executed isolated synthetic cases","calls":[{"method":"POST","path":"/orders","calls":1},{"method":"POST","path":"/pay","calls":1}]}
+{"passed":true,"catalog_rules":6,"declared_rule_templates":6,"hit":["create","pay"],"unhit":["create-null","idle","inspect","probe"],"miss_count":0,"source":"executed isolated synthetic cases; no live service"}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze case-routes examples/orders.json --cases examples/cases.json
+python fixtureharbor.pyz analyze case-coverage examples/orders.json --cases examples/cases.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -51,6 +51,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `state-routes`: Available routes by state / 按状态列出可用路由
 - `state-switches`: State-changing rule index / 状态切换规则索引
 - `case-routes`: Synthetic case call inventory / 合成用例调用目录
+- `case-coverage`: Observed synthetic coverage gaps / 实测合成用例覆盖差集
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
