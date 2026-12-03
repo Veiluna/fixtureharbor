@@ -216,11 +216,13 @@ def main(argv):
                 values[0][0]["status"] = "error"
             else:
                 values[0]["rules"][0]["response"]["status"] = 500
-            values[1][0]["steps"][0]["expect"]["status"] = 500
             after = save_receipt(execute_plan(*values))
         else:
             before, after = read(args.before), read(args.after)
         result = compare_receipts(before, after)
+        from .audit import summarize
+
+        result["summary"] = summarize(result)
         if getattr(args, "html", None):
             from .audit import report
 

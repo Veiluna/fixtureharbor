@@ -325,3 +325,24 @@ def assertion_comparability(row, a, b):
 
 
 COMPARABILITY.append(assertion_comparability)
+
+
+def summarize(result):
+    names = sorted({s["suite"] for s in result["steps"]})
+    return [
+        {
+            "suite": name,
+            "new_failures": sum(
+                bool(s.get("new_failure"))
+                for s in result["steps"]
+                if s["suite"] == name
+            ),
+            "recovered": sum(
+                bool(s.get("recovered")) for s in result["steps"] if s["suite"] == name
+            ),
+            "incomparable": sum(
+                not s["comparable"] for s in result["steps"] if s["suite"] == name
+            ),
+        }
+        for name in names
+    ]
