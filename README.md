@@ -1,30 +1,30 @@
-# FixtureHarbor v1.14.0
+# FixtureHarbor v1.15.0
 
-**Noninitial states without incoming edges / 无入边非初始状态** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Rule-state availability matrix / 规则状态可用矩阵** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.14.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.14.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.15.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.15.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze no-incoming
+python fixtureharbor.pyz analyze state-matrix
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
+4 state-matrix records from 6 synthetic rules. / 从6条合成规则生成4条state-matrix记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"states":[],"meaning":"includes self loops as incoming; not equivalent to unreachable"}
+[{"state":"done","rules":[]},{"state":"isolated","rules":["idle"]},{"state":"placed","rules":["inspect","pay"]},{"state":"ready","rules":["create","create-null","probe"]}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze no-incoming examples/orders.json
+python fixtureharbor.pyz analyze state-matrix examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -47,6 +47,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `reachable`: Structurally reachable states / 结构可达状态
 - `terminal-states`: States without outgoing rules / 无出边状态
 - `no-incoming`: Noninitial states without incoming edges / 无入边非初始状态
+- `state-matrix`: Rule-state availability matrix / 规则状态可用矩阵
 
 
 [Download v1.0.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+
