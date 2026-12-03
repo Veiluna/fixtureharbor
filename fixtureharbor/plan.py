@@ -133,3 +133,13 @@ OPTIONS["require_rule"] = required_rule
 CHECKS["require_rule"] = lambda evidence, value: any(
     s["rule"] == value for s in evidence["steps"]
 )
+
+
+def forbidden_rule(value):
+    named(value, "forbid_rule")
+
+
+OPTIONS["forbid_rule"] = forbidden_rule
+CHECKS["forbid_rule"] = lambda evidence, value: all(
+    s["rule"] != value for s in evidence["steps"]
+)

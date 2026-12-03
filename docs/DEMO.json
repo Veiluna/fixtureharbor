@@ -9,7 +9,7 @@
       "name": "smoke",
       "config": {
         "name": "smoke",
-        "require_rule": "probe"
+        "forbid_rule": "absent"
       },
       "cases": [
         {
@@ -30,7 +30,7 @@
       ],
       "checks": [
         {
-          "check": "require_rule",
+          "check": "forbid_rule",
           "passed": true
         }
       ],

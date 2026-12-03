@@ -1,5 +1,5 @@
-# Validation v2.2.0
+# Validation v2.3.0
 
-Python 3.11.17: 121 cumulative tests. Python 3.14.7: 121 cumulative tests.
+Python 3.11.17: 123 cumulative tests. Python 3.14.7: 123 cumulative tests.
 
-Current increment red test failed before implementation. Ruff check passed for new modules and cumulative major tests. Both interpreters built byte-identical pyz: `15537784681207f867cb0d5578e017b4df39412d9c81b180334bbc2f640dc7d4`. Single-pyz empty-directory demo passed under both interpreters. Independent review pending. No browser change in this CLI-only increment.
+Current increment red test failed before implementation. Ruff check passed for new modules and cumulative major tests. Both interpreters built byte-identical pyz: `a69292400d992eb7430546c637c5a2b4a6e713da520150ab573da1c737eb1a13`. Single-pyz empty-directory demo passed under both interpreters. Independent review pending. No browser change in this CLI-only increment.
