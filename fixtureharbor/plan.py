@@ -108,3 +108,18 @@ def execute_plan(scenario, cases, plan):
 
 OPTIONS = {}
 CHECKS = {}
+
+
+def case_names(value):
+    if (
+        not isinstance(value, list)
+        or not value
+        or any(not isinstance(v, str) for v in value)
+        or len(set(value)) != len(value)
+    ):
+        raise Invalid("cases must be unique nonempty names")
+    for name in value:
+        named(name, "case")
+
+
+OPTIONS["cases"] = case_names

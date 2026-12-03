@@ -8,7 +8,10 @@
     {
       "name": "smoke",
       "config": {
-        "name": "smoke"
+        "name": "smoke",
+        "cases": [
+          "probe-case"
+        ]
       },
       "cases": [
         {

@@ -15,7 +15,7 @@ Plan JSON (`plan.json`):
 
 Optional suite checks (all combine):
 
-
+- `cases`: ["probe-case"] — nonempty unique existing case names.
 
 ## Explicit synthetic inputs
 

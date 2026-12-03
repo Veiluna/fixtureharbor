@@ -1,6 +1,6 @@
-# FixtureHarbor v2.0.0 — Portable rehearsal plans / 可携带演练计划
+# FixtureHarbor v2.1.0 — Named case selection / 按名称选择用例
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.0.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.1.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
