@@ -196,3 +196,13 @@ OPTIONS["min_rules"] = minimum_rules
 CHECKS["min_rules"] = lambda evidence, value: (
     len({s["rule"] for s in evidence["steps"] if s["matched"]}) >= value
 )
+
+
+def preview_plan(plan):
+    checked = validate_plan(plan)
+    return {
+        "valid": True,
+        "name": checked["name"],
+        "suites": [s["name"] for s in checked["suites"]],
+        "plan_sha256": digest(checked),
+    }

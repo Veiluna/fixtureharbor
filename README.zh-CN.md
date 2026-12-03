@@ -1,6 +1,6 @@
-# FixtureHarbor v2.8.0 — Distinct rule coverage / 不同规则覆盖
+# FixtureHarbor v2.9.0 — Plan preview / 计划预览
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.8.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.9.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -21,16 +21,14 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
 ```json
 {
   "format": "fixtureharbor-plan/1",
-  "passed": true,
-  "first_suite": {
-    "name": "smoke",
-    "checks": [
-      {
-        "check": "min_rules",
-        "passed": true
-      }
+  "plan_preview": {
+    "valid": true,
+    "name": "Portable rehearsal",
+    "suites": [
+      "smoke",
+      "repeat-isolated"
     ],
-    "passed": true
+    "plan_sha256": "3d8796dcb5b806aa4c4d1a5be14e5dd9fb2578cb344c8b8c45d88f790ae65159"
   }
 }
 ```

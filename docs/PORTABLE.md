@@ -72,3 +72,11 @@ python fixtureharbor.pyz plan plan.json --scenario scenario.json --cases cases.j
 ```
 
 All suites and cases start from the scenario initial state. Table-case expansion follows the existing core runner. Every selected case must satisfy final_state; it does not inspect only the last case. Names must be unique. Receipts contain expected-value hashes rather than expected raw data. Suite policy verdicts use an empty case name in receipt diffs.
+
+## Preview without execution
+
+```sh
+python fixtureharbor.pyz plan-preview plan.json
+```
+
+The bundled demo includes the same validated plan preview.

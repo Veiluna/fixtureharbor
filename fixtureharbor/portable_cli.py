@@ -12,7 +12,7 @@ COMMANDS = (
     else {"plan", "plan-demo", "plan-preview", "receipt-diff", "receipt-demo"}
 )
 HAS_AUDIT = False
-HAS_PREVIEW = False
+HAS_PREVIEW = True
 HAS_GATE = False
 HAS_REPORT = False
 
@@ -88,7 +88,6 @@ def demo_inputs():
         "name": "Portable rehearsal",
         "suites": [{"name": "smoke"}, {"name": "repeat-isolated"}],
     }
-    plan["suites"][0]["min_rules"] = 1
     return scenario, cases, plan
 
 
@@ -166,6 +165,10 @@ def main(argv):
     elif args.command in {command, command + "-demo"}:
         if args.command.endswith("-demo"):
             result = execute_plan(*demo_inputs())
+            if HAS_PREVIEW:
+                from .plan import preview_plan
+
+                result["plan_preview"] = preview_plan(demo_inputs()[-1])
         elif IS_TRACE:
             from .store import Store
 

@@ -8,8 +8,7 @@
     {
       "name": "smoke",
       "config": {
-        "name": "smoke",
-        "min_rules": 1
+        "name": "smoke"
       },
       "cases": [
         {
@@ -28,12 +27,7 @@
           ]
         }
       ],
-      "checks": [
-        {
-          "check": "min_rules",
-          "passed": true
-        }
-      ],
+      "checks": [],
       "passed": true
     },
     {
@@ -61,5 +55,14 @@
       "checks": [],
       "passed": true
     }
-  ]
+  ],
+  "plan_preview": {
+    "valid": true,
+    "name": "Portable rehearsal",
+    "suites": [
+      "smoke",
+      "repeat-isolated"
+    ],
+    "plan_sha256": "3d8796dcb5b806aa4c4d1a5be14e5dd9fb2578cb344c8b8c45d88f790ae65159"
+  }
 }
