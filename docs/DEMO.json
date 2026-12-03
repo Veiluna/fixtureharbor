@@ -5,47 +5,37 @@
       "suite": "repeat-isolated",
       "case": "probe-case",
       "kind": "response",
-      "comparable": true,
-      "reason": null,
-      "new_failure": true,
-      "recovered": false,
+      "comparable": false,
+      "reason": "suite policy or assertion changed",
+      "new_failure": null,
+      "recovered": null,
       "step": 1,
       "rule_changed": false,
       "status_changed": {
         "before": 200,
         "after": 500
       },
-      "state_changed": null
-    },
-    {
-      "suite": "repeat-isolated",
-      "case": "probe-case",
-      "step": 2,
-      "comparable": false,
-      "change": "step_added"
+      "state_changed": null,
+      "assertion_changed": true,
+      "policy_changed": false
     },
     {
       "suite": "smoke",
       "case": "probe-case",
       "kind": "response",
-      "comparable": true,
-      "reason": null,
-      "new_failure": true,
-      "recovered": false,
+      "comparable": false,
+      "reason": "suite policy or assertion changed",
+      "new_failure": null,
+      "recovered": null,
       "step": 1,
       "rule_changed": false,
       "status_changed": {
         "before": 200,
         "after": 500
       },
-      "state_changed": null
-    },
-    {
-      "suite": "smoke",
-      "case": "probe-case",
-      "step": 2,
-      "comparable": false,
-      "change": "step_added"
+      "state_changed": null,
+      "assertion_changed": true,
+      "policy_changed": false
     }
   ],
   "suite_counts": [
@@ -58,10 +48,10 @@
         "request_identity_known_steps": 1
       },
       "after": {
-        "steps": 2,
-        "failed_steps": 2,
+        "steps": 1,
+        "failed_steps": 0,
         "failed_policies": 0,
-        "request_identity_known_steps": 2
+        "request_identity_known_steps": 1
       },
       "semantics": "observed counts only; not a same-request regression claim"
     },
@@ -74,10 +64,10 @@
         "request_identity_known_steps": 1
       },
       "after": {
-        "steps": 2,
-        "failed_steps": 2,
+        "steps": 1,
+        "failed_steps": 0,
         "failed_policies": 0,
-        "request_identity_known_steps": 2
+        "request_identity_known_steps": 1
       },
       "semantics": "observed counts only; not a same-request regression claim"
     }

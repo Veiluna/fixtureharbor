@@ -1,6 +1,6 @@
-# FixtureHarbor v3.5.0 — Step additions and removals / 步骤增删
+# FixtureHarbor v3.6.0 — Assertion compatibility / 断言兼容性
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.5.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.6.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -25,17 +25,19 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "suite": "repeat-isolated",
     "case": "probe-case",
     "kind": "response",
-    "comparable": true,
-    "reason": null,
-    "new_failure": true,
-    "recovered": false,
+    "comparable": false,
+    "reason": "suite policy or assertion changed",
+    "new_failure": null,
+    "recovered": null,
     "step": 1,
     "rule_changed": false,
     "status_changed": {
       "before": 200,
       "after": 500
     },
-    "state_changed": null
+    "state_changed": null,
+    "assertion_changed": true,
+    "policy_changed": false
   }
 }
 ```

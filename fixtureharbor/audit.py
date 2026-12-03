@@ -310,3 +310,18 @@ def step_change(key, a, b, left, right):
 
 
 STRUCTURAL.append(step_change)
+
+
+def assertion_comparability(row, a, b):
+    row["assertion_changed"] = a[1]["assertion"] != b[1]["assertion"]
+    row["policy_changed"] = a[0] != b[0]
+    if a[0] != b[0] or a[1]["assertion"] != b[1]["assertion"]:
+        row.update(
+            comparable=False,
+            reason="suite policy or assertion changed",
+            new_failure=None,
+            recovered=None,
+        )
+
+
+COMPARABILITY.append(assertion_comparability)
