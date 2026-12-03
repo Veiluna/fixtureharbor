@@ -1,9 +1,9 @@
-# v1.19.0 — Observed synthetic coverage gaps
+# v1.20.0 — Synthetic scenario handoff
 
-新增：实测合成用例覆盖差集。本版新增独立分析 `case-coverage`，保留此前所有命令与分析。
+新增：合成场景交接摘要。本版新增独立分析 `handoff`，保留此前所有命令与分析。
 
-New behavior: Observed synthetic coverage gaps. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
+New behavior: Synthetic scenario handoff. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
 
-Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (113 / 113 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
+Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (115 / 115 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
 
-SHA256 `6c3ebe8b7227f7443959430f339d60d8469cf955083d74afb0cbf4c1fdecafa4`. Independent review required before publication.
+SHA256 `24a461b50a4107a0ffd9fafd5b90530567177bac5cce676d1e4d422bec8e95bc`. Independent review required before publication.

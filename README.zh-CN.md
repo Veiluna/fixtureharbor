@@ -1,30 +1,30 @@
-# FixtureHarbor v1.19.0
+# FixtureHarbor v1.20.0
 
-**Observed synthetic coverage gaps / 实测合成用例覆盖差集** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Synthetic scenario handoff / 合成场景交接摘要** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.19.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.19.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.20.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.20.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze case-coverage
+python fixtureharbor.pyz analyze handoff
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-2/6 rules hit by executed synthetic cases; 4 unhit. / 实际合成用例命中2/6条规则，4条未命中。
+5 routes and a reproducible SHA256; no body/header values. / 汇总5条路由与可复现SHA256，不含body和header值。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"passed":true,"catalog_rules":6,"declared_rule_templates":6,"hit":["create","pay"],"unhit":["create-null","idle","inspect","probe"],"miss_count":0,"source":"executed isolated synthetic cases; no live service"}
+{"scenario_sha256":"f9c2e9a2a5e1a2862af16c59197e75dc1a97169de9f17f3655cf0fcb65d424c6","routes":[{"method":"GET","path":"/idle","rules":["idle"]},{"method":"GET","path":"/orders","rules":["inspect"]},{"method":"GET","path":"/probe","rules":["probe"]},{"method":"POST","path":"/orders","rules":["create","create-null"]},{"method":"POST","path":"/pay","rules":["pay"]}],"methods":[{"method":"GET","rules":3},{"method":"POST","rules":3}],"statuses":[{"status":200,"rules":3},{"status":201,"rules":1},{"status":202,"rules":1},{"status":204,"rules":1}],"reachability":{"initial":"ready","reachable":["done","placed","ready"],"unreachable":["isolated"],"meaning":"structural possibility only; ignores matching and priority"},"raw_bodies_included":false,"header_values_included":false,"source":"synthetic local scenario; not live service evidence"}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze case-coverage examples/orders.json --cases examples/cases.json
+python fixtureharbor.pyz analyze handoff examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -52,6 +52,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `state-switches`: State-changing rule index / 状态切换规则索引
 - `case-routes`: Synthetic case call inventory / 合成用例调用目录
 - `case-coverage`: Observed synthetic coverage gaps / 实测合成用例覆盖差集
+- `handoff`: Synthetic scenario handoff / 合成场景交接摘要
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)

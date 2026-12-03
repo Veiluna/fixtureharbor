@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from .core import Invalid, validate
+from .core import Invalid, canonical, validate
 
 
 def states(scenario):
@@ -258,6 +258,23 @@ def case_coverage(scenario, **options):
     }
 
 
+def handoff(scenario, **options):
+    import hashlib
+
+    return {
+        "scenario_sha256": hashlib.sha256(
+            canonical(scenario).encode("utf-8")
+        ).hexdigest(),
+        "routes": routes(scenario),
+        "methods": methods(scenario),
+        "statuses": statuses(scenario),
+        "reachability": reachable(scenario),
+        "raw_bodies_included": False,
+        "header_values_included": False,
+        "source": "synthetic local scenario; not live service evidence",
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -278,4 +295,5 @@ FEATURES = {
     "state-switches": state_switches,
     "case-routes": case_routes,
     "case-coverage": case_coverage,
+    "handoff": handoff,
 }
