@@ -273,3 +273,10 @@ STRUCTURAL.append(case_change)
 
 
 METRICS["rule_changed"] = lambda a, b: a["rule"] != b["rule"]
+
+
+METRICS["status_changed"] = lambda a, b: (
+    {"before": a["status"], "after": b["status"]}
+    if a["status"] != b["status"]
+    else None
+)

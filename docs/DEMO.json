@@ -10,7 +10,11 @@
       "new_failure": true,
       "recovered": false,
       "step": 1,
-      "rule_changed": true
+      "rule_changed": false,
+      "status_changed": {
+        "before": 200,
+        "after": 500
+      }
     },
     {
       "suite": "smoke",
@@ -21,7 +25,11 @@
       "new_failure": true,
       "recovered": false,
       "step": 1,
-      "rule_changed": true
+      "rule_changed": false,
+      "status_changed": {
+        "before": 200,
+        "after": 500
+      }
     }
   ],
   "suite_counts": [

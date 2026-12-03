@@ -1,6 +1,6 @@
-# FixtureHarbor v3.2.0 — Matched rule changes / 命中规则变化
+# FixtureHarbor v3.3.0 — Response status changes / 响应状态变化
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.2.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.3.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -30,7 +30,11 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "new_failure": true,
     "recovered": false,
     "step": 1,
-    "rule_changed": true
+    "rule_changed": false,
+    "status_changed": {
+      "before": 200,
+      "after": 500
+    }
   }
 }
 ```
