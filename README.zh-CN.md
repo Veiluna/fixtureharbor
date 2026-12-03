@@ -1,30 +1,30 @@
-# FixtureHarbor v1.8.0
+# FixtureHarbor v1.9.0
 
-**Multiple-rule route clusters / 多规则路由簇** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Priority layers / 优先级分层** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.8.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.8.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.9.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.9.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze route-clusters
+python fixtureharbor.pyz analyze priorities
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-1 route-clusters records from 6 synthetic rules. / 从6条合成规则生成1条route-clusters记录。
+3 priorities records from 6 synthetic rules. / 从6条合成规则生成3条priorities记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"method":"POST","path":"/orders","rules":["create","create-null"]}]
+[{"priority":5,"rules":["inspect"]},{"priority":0,"rules":["create","create-null","idle","pay"]},{"priority":-1,"rules":["probe"]}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze route-clusters examples/orders.json
+python fixtureharbor.pyz analyze priorities examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -41,6 +41,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `query-keys`: Query parameter names / query 参数名称
 - `body-types`: Body constraint types / body 约束类型
 - `route-clusters`: Multiple-rule route clusters / 多规则路由簇
+- `priorities`: Priority layers / 优先级分层
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)

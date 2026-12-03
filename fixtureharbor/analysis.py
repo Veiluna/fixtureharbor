@@ -117,6 +117,14 @@ def route_clusters(scenario, **options):
     return [row for row in routes(scenario) if len(row["rules"]) > 1]
 
 
+def priorities(scenario, **options):
+    groups = buckets(scenario, lambda r: (r.get("priority", 0),))
+    return [
+        {"priority": key[0], "rules": sorted(ids)}
+        for key, ids in sorted(groups.items(), reverse=True)
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -126,4 +134,5 @@ FEATURES = {
     "query-keys": query_keys,
     "body-types": body_types,
     "route-clusters": route_clusters,
+    "priorities": priorities,
 }
