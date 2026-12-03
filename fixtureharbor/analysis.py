@@ -144,6 +144,24 @@ def transitions(scenario, **options):
     }
 
 
+def reachable(scenario, **options):
+    seen, pending = {initial(scenario)}, [initial(scenario)]
+    adjacency = defaultdict(set)
+    for edge in edges(scenario):
+        adjacency[edge["from"]].add(edge["to"])
+    while pending:
+        for destination in sorted(adjacency[pending.pop()]):
+            if destination not in seen:
+                seen.add(destination)
+                pending.append(destination)
+    return {
+        "initial": initial(scenario),
+        "reachable": sorted(seen),
+        "unreachable": sorted(set(states(scenario)) - seen),
+        "meaning": "structural possibility only; ignores matching and priority",
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -156,4 +174,5 @@ FEATURES = {
     "priorities": priorities,
     "tie-candidates": tie_candidates,
     "transitions": transitions,
+    "reachable": reachable,
 }

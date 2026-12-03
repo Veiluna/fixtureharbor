@@ -1,30 +1,30 @@
-# FixtureHarbor v1.11.0
+# FixtureHarbor v1.12.0
 
-**Structural state edges / 结构状态边** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Structurally reachable states / 结构可达状态** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.11.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.11.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.12.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.12.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze transitions
+python fixtureharbor.pyz analyze reachable
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
+Reachable: done, placed, ready; unreachable: isolated. Structural possibility only. / 可达：done, placed, ready；不可达：isolated，仅代表结构可能性。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"meaning":"structurally possible; request satisfiability and priority not evaluated","edges":[{"from":"ready","to":"placed","rule":"create"},{"from":"ready","to":"placed","rule":"create-null"},{"from":"ready","to":"ready","rule":"probe"},{"from":"placed","to":"placed","rule":"inspect"},{"from":"placed","to":"done","rule":"pay"},{"from":"isolated","to":"isolated","rule":"idle"}]}
+{"initial":"ready","reachable":["done","placed","ready"],"unreachable":["isolated"],"meaning":"structural possibility only; ignores matching and priority"}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze transitions examples/orders.json
+python fixtureharbor.pyz analyze reachable examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -44,6 +44,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `priorities`: Priority layers / 优先级分层
 - `tie-candidates`: Same-route priority candidates / 同路由同优先级候选
 - `transitions`: Structural state edges / 结构状态边
+- `reachable`: Structurally reachable states / 结构可达状态
 
 
 [下载 v1.0.0 的 fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [完整命令与格式](README.md)
