@@ -75,9 +75,20 @@ def constraints(scenario, **options):
     ]
 
 
+def header_names(scenario, **options):
+    grouped = defaultdict(list)
+    for rule in scenario["rules"]:
+        for name in rule["when"].get("headers", {}):
+            grouped[name.lower()].append(rule["id"])
+    return [
+        {"header": name, "rules": sorted(ids)} for name, ids in sorted(grouped.items())
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
     "statuses": statuses,
     "constraints": constraints,
+    "headers": header_names,
 }
