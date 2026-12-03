@@ -197,6 +197,22 @@ def state_matrix(scenario, **options):
     ]
 
 
+def state_routes(scenario, **options):
+    return [
+        {
+            "state": state,
+            "routes": routes(
+                {
+                    "rules": [
+                        r for r in scenario["rules"] if r.get("state", state) == state
+                    ]
+                }
+            ),
+        }
+        for state in sorted(states(scenario))
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -213,4 +229,5 @@ FEATURES = {
     "terminal-states": terminal_states,
     "no-incoming": no_incoming,
     "state-matrix": state_matrix,
+    "state-routes": state_routes,
 }
