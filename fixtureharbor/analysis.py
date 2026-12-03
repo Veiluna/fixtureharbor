@@ -61,7 +61,15 @@ def methods(scenario, **options):
     ]
 
 
+def statuses(scenario, **options):
+    tally = Counter(rule["response"]["status"] for rule in scenario["rules"])
+    return [
+        {"status": status, "rules": count} for status, count in sorted(tally.items())
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
+    "statuses": statuses,
 }
