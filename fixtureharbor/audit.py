@@ -280,3 +280,17 @@ METRICS["status_changed"] = lambda a, b: (
     if a["status"] != b["status"]
     else None
 )
+
+
+METRICS["state_changed"] = lambda a, b: (
+    None
+    if "state_before" not in a or "state_before" not in b
+    else (
+        {
+            "before": {"from": a["state_before"], "to": a["state"]},
+            "after": {"from": b["state_before"], "to": b["state"]},
+        }
+        if (a["state_before"], a["state"]) != (b["state_before"], b["state"])
+        else None
+    )
+)
