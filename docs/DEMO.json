@@ -4,22 +4,30 @@
     {
       "suite": "repeat-isolated",
       "case": "probe-case",
-      "kind": "response",
-      "comparable": true,
-      "reason": null,
-      "new_failure": true,
-      "recovered": false,
-      "step": 1
+      "step": 1,
+      "comparable": false,
+      "change": "case_removed"
+    },
+    {
+      "suite": "repeat-isolated",
+      "case": "replacement-case",
+      "step": 1,
+      "comparable": false,
+      "change": "case_added"
     },
     {
       "suite": "smoke",
       "case": "probe-case",
-      "kind": "response",
-      "comparable": true,
-      "reason": null,
-      "new_failure": true,
-      "recovered": false,
-      "step": 1
+      "step": 1,
+      "comparable": false,
+      "change": "case_removed"
+    },
+    {
+      "suite": "smoke",
+      "case": "replacement-case",
+      "step": 1,
+      "comparable": false,
+      "change": "case_added"
     }
   ],
   "suite_counts": [

@@ -254,3 +254,19 @@ def compare_receipts(before, after):
 METRICS = {}
 STRUCTURAL = []
 COMPARABILITY = []
+
+
+def case_change(key, a, b, left, right):
+    other = left if a is None else right
+    if not any(k[:2] == key[:2] for k in other):
+        return {
+            "suite": key[0],
+            "case": key[1],
+            "step": key[2],
+            "comparable": False,
+            "change": "case_added" if a is None else "case_removed",
+        }
+    return None
+
+
+STRUCTURAL.append(case_change)
