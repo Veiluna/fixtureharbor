@@ -162,6 +162,20 @@ def reachable(scenario, **options):
     }
 
 
+def terminal_states(scenario, **options):
+    links = edges(scenario)
+    return {
+        "terminal": sorted(set(states(scenario)) - {e["from"] for e in links}),
+        "self_loop_only": sorted(
+            s
+            for s in states(scenario)
+            if any(e["from"] == s for e in links)
+            and all(e["to"] == s for e in links if e["from"] == s)
+        ),
+        "meaning": "implicit self loops count as outgoing edges",
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -175,4 +189,5 @@ FEATURES = {
     "tie-candidates": tie_candidates,
     "transitions": transitions,
     "reachable": reachable,
+    "terminal-states": terminal_states,
 }
