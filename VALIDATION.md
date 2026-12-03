@@ -1,11 +1,11 @@
-# v1.3.0 validation
+# v1.4.0 validation
 
 - Acceptance introduced before implementation; preceding implementation failed it.
-- Python 3.11.7: 79 cumulative tests passed.
-- Python 3.14.7: 79 cumulative tests passed.
-- Cross-interpreter reproducible PYZ: identical SHA256 `25025a816ee81182f6f8273e9a8bed184173f47b6c602d4d6f6c17db16170c52`.
+- Python 3.11.7: 81 cumulative tests passed.
+- Python 3.14.7: 81 cumulative tests passed.
+- Cross-interpreter reproducible PYZ: identical SHA256 `9aaaf97d91624e917ef5f4e83cc0482bc423ef6a8cd7ba9363f7a072fc2577a5`.
 - Download-only empty-directory demo ran on both interpreters, parsed as JSON and created no other files.
-- CLI: `python fixtureharbor.pyz analyze statuses`.
+- CLI: `python fixtureharbor.pyz analyze constraints`.
 - Independent fresh-session review pending.
 
 - Ruff check passed for all new analysis code and cumulative acceptance tests.

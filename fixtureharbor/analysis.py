@@ -68,8 +68,16 @@ def statuses(scenario, **options):
     ]
 
 
+def constraints(scenario, **options):
+    return [
+        {"rule": rule["id"], "constraints": sorted(rule["when"])}
+        for rule in sorted(scenario["rules"], key=lambda r: r["id"])
+    ]
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
     "statuses": statuses,
+    "constraints": constraints,
 }
