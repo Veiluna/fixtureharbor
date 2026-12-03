@@ -22,6 +22,7 @@ Optional suite checks (all combine):
 - `min_steps`: 1 — executed steps across selected cases.
 - `max_unmatched`: 0 — maximum unmatched steps.
 - `final_state`: "done" — every selected case must end here.
+- `min_rules`: 1 — minimum distinct matched rules.
 
 ## Explicit synthetic inputs
 

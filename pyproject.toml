@@ -1,6 +1,6 @@
 [project]
 name = "fixtureharbor"
-version = "2.7.0"
+version = "2.8.0"
 requires-python = ">=3.11"
 description = "Local synthetic API scenario rehearsal"
 license = "MIT"

@@ -88,7 +88,7 @@ def demo_inputs():
         "name": "Portable rehearsal",
         "suites": [{"name": "smoke"}, {"name": "repeat-isolated"}],
     }
-    plan["suites"][0]["final_state"] = "done"
+    plan["suites"][0]["min_rules"] = 1
     return scenario, cases, plan
 
 

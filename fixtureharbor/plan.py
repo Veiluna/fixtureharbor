@@ -185,3 +185,14 @@ OPTIONS["final_state"] = required_final_state
 CHECKS["final_state"] = lambda evidence, value: all(
     c["steps"][-1]["state"] == value for c in evidence["cases"]
 )
+
+
+def minimum_rules(value):
+    if type(value) is not int or value < 0:
+        raise Invalid("min_rules must be a nonnegative integer")
+
+
+OPTIONS["min_rules"] = minimum_rules
+CHECKS["min_rules"] = lambda evidence, value: (
+    len({s["rule"] for s in evidence["steps"] if s["matched"]}) >= value
+)

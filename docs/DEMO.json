@@ -9,7 +9,7 @@
       "name": "smoke",
       "config": {
         "name": "smoke",
-        "final_state": "done"
+        "min_rules": 1
       },
       "cases": [
         {
@@ -30,7 +30,7 @@
       ],
       "checks": [
         {
-          "check": "final_state",
+          "check": "min_rules",
           "passed": true
         }
       ],
