@@ -1,30 +1,30 @@
-# FixtureHarbor v1.9.0
+# FixtureHarbor v1.10.0
 
-**Priority layers / 优先级分层** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Same-route priority candidates / 同路由同优先级候选** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.9.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.9.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.10.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.10.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python fixtureharbor.pyz analyze priorities
+python fixtureharbor.pyz analyze tie-candidates
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-3 priorities records from 6 synthetic rules. / 从6条合成规则生成3条priorities记录。
+1 same-route priority candidate clusters; not proof of an actual matching conflict. / 1组同路由同优先级候选，不代表已经证明匹配冲突。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"priority":5,"rules":["inspect"]},{"priority":0,"rules":["create","create-null","idle","pay"]},{"priority":-1,"rules":["probe"]}]
+{"meaning":"structural candidates, not proven matching conflicts","clusters":[{"method":"POST","path":"/orders","priority":0,"rules":["create","create-null"]}]}
 ```
 
 Second step / 第二步：
 
 ```sh
-python fixtureharbor.pyz analyze priorities examples/orders.json
+python fixtureharbor.pyz analyze tie-candidates examples/orders.json
 ```
 
 Explicit scenario files are strictly validated. Cases are required for case diagnostics; no environment variables are discovered. Structural state edges ignore request feasibility and priority and are not proof of execution. JSON types, omitted bodies and null remain distinct.
@@ -42,6 +42,7 @@ Explicit scenario files are strictly validated. Cases are required for case diag
 - `body-types`: Body constraint types / body 约束类型
 - `route-clusters`: Multiple-rule route clusters / 多规则路由簇
 - `priorities`: Priority layers / 优先级分层
+- `tie-candidates`: Same-route priority candidates / 同路由同优先级候选
 
 
 [Download v1.0.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v1.0.0/fixtureharbor.pyz) · [中文上手](README.zh-CN.md) · [MIT](LICENSE) · Python 3.11+

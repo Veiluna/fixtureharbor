@@ -125,6 +125,18 @@ def priorities(scenario, **options):
     ]
 
 
+def tie_candidates(scenario, **options):
+    groups = buckets(scenario, lambda r: route(r) + (r.get("priority", 0),))
+    return {
+        "meaning": "structural candidates, not proven matching conflicts",
+        "clusters": [
+            {"method": method, "path": path, "priority": priority, "rules": sorted(ids)}
+            for (method, path, priority), ids in sorted(groups.items())
+            if len(ids) > 1
+        ],
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -135,4 +147,5 @@ FEATURES = {
     "body-types": body_types,
     "route-clusters": route_clusters,
     "priorities": priorities,
+    "tie-candidates": tie_candidates,
 }
