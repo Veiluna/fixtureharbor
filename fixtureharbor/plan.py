@@ -37,7 +37,7 @@ def validate_plan(plan):
     return copy.deepcopy(plan)
 
 
-def execute_plan(scenario, cases, plan):
+def execute_plan(scenario, cases, plan, *, include_preview=False):
     plan = validate_plan(plan)
     validate(scenario)
     validate_json(cases)
@@ -69,10 +69,18 @@ def execute_plan(scenario, cases, plan):
                         {
                             "index": s["index"],
                             "passed": s["passed"],
+                            "kind": "response",
                             "rule": s["actual"]["rule"],
                             "matched": s["actual"]["matched"],
                             "status": s["actual"]["response"]["status"],
                             "state": s["actual"]["state"],
+                            "state_before": s["actual"]["state_before"],
+                            "request_prefix_sha256": digest(
+                                [
+                                    prior["request"]
+                                    for prior in case["steps"][: s["index"]]
+                                ]
+                            ),
                             "assertion": digest(s["expected"]),
                         }
                         for s in case["steps"]
@@ -96,7 +104,7 @@ def execute_plan(scenario, cases, plan):
                 "passed": result["passed"] and all(c["passed"] for c in checks),
             }
         )
-    return {
+    result = {
         "format": "fixtureharbor-plan/1",
         "name": plan["name"],
         "source": "offline synthetic rehearsal",
@@ -104,6 +112,10 @@ def execute_plan(scenario, cases, plan):
         "passed": all(s["passed"] for s in suites),
         "suites": suites,
     }
+    if include_preview:
+        result["plan_preview"] = preview_plan(plan)
+    result["integrity_sha256"] = digest(result)
+    return result
 
 
 OPTIONS = {}

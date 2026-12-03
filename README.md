@@ -1,34 +1,35 @@
-# FixtureHarbor v2.9.0 — Plan preview / 计划预览
+# FixtureHarbor v3.0.0 — Portable rehearsal receipts / 离线演练收据
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.9.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.0.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python fixtureharbor.pyz plan-demo
+python fixtureharbor.pyz receipt-demo
 ```
 
 Use your own local data / 使用自己的本地数据：
 
 ```sh
-python fixtureharbor.pyz plan plan.json --scenario scenario.json --cases cases.json -o result.json
+python fixtureharbor.pyz plan plan.json --scenario scenario.json --cases cases.json -o result.json --receipt receipt.json
 ```
 
-Each named section records imported evidence; each synthetic suite runs independently. / 分节保存诊断证据，合成套件独立起始。
+Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。
 
 Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.json)）：
 
 ```json
 {
-  "format": "fixtureharbor-plan/1",
-  "plan_preview": {
-    "valid": true,
-    "name": "Portable rehearsal",
-    "suites": [
-      "smoke",
-      "repeat-isolated"
-    ],
-    "plan_sha256": "3d8796dcb5b806aa4c4d1a5be14e5dd9fb2578cb344c8b8c45d88f790ae65159"
+  "format": "fixtureharbor-receipt-diff/1",
+  "first_change": {
+    "suite": "repeat-isolated",
+    "case": "probe-case",
+    "kind": "response",
+    "comparable": true,
+    "reason": null,
+    "new_failure": true,
+    "recovered": false,
+    "step": 1
   }
 }
 ```
@@ -37,7 +38,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
 
 Compatibility / 兼容说明：v2 adds portable JSON plans while keeping all v1.20 commands and data formats. v3 keeps v2 plan inputs and adds checksummed receipts; no database migration is required. New selectors/checks require the release that introduced them. Receipt hashes detect accidental corruption, not authenticity. Incomparable inputs return 2 only when --gate is used; --gate returns 1 for new failures and 0 for no new failures. v2 has no receipt comparison or --gate command.
 
-本工具只运行显式本地数据和合成演练，不访问上游，不发现凭据。演示不代表真实服务测量。结果文件拒绝覆盖输入和已有文件。收据排除原始属性、请求头和正文；名称/配置仍是用户数据，分享前请审查。分享 HTML 仅含计数。
+本工具只运行显式本地数据和合成演练，不访问上游，不发现凭据。演示不代表真实服务测量。结果文件拒绝覆盖输入和已有文件。收据排除原始属性、请求头和正文；名称/配置仍是用户数据，分享前请审查。身份散列只保证不含原文，不构成匿名化。分享 HTML 仅含计数。
 
 # FixtureHarbor v1.20.0
 

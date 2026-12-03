@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 from pathlib import Path
 
 PRODUCT = "fixtureharbor"
@@ -11,7 +12,7 @@ COMMANDS = (
     if IS_TRACE
     else {"plan", "plan-demo", "plan-preview", "receipt-diff", "receipt-demo"}
 )
-HAS_AUDIT = False
+HAS_AUDIT = True
 HAS_PREVIEW = True
 HAS_GATE = False
 HAS_REPORT = False
@@ -122,13 +123,23 @@ def main(argv):
         p.add_argument("after")
         p.add_argument("-o", "--output")
         if HAS_GATE:
-            p.add_argument("--gate", action="store_true")
+            p.add_argument(
+                "--gate",
+                action="store_true",
+                help="Exit 1 for new observed imported error span identities in identical declared scope; 2 for unknown/incomparable evidence"
+                if IS_TRACE
+                else "Exit 1 for new failures with identical request prefixes and assertions; 2 for unknown/incomparable evidence",
+            )
         if HAS_REPORT:
             p.add_argument("--html")
         p = sub.add_parser("audit-demo" if IS_TRACE else "receipt-demo")
         p.add_argument("-o", "--output")
         if HAS_GATE:
-            p.add_argument("--gate", action="store_true")
+            p.add_argument(
+                "--gate",
+                action="store_true",
+                help="Apply the same declared-identity CI gate as the file comparison command",
+            )
         if HAS_REPORT:
             p.add_argument("--html")
     args = parser.parse_args(argv)
@@ -164,19 +175,24 @@ def main(argv):
         result = preview_plan(read(args.plan))
     elif args.command in {command, command + "-demo"}:
         if args.command.endswith("-demo"):
-            result = execute_plan(*demo_inputs())
-            if HAS_PREVIEW:
-                from .plan import preview_plan
-
-                result["plan_preview"] = preview_plan(demo_inputs()[-1])
+            result = execute_plan(*demo_inputs(), include_preview=HAS_PREVIEW)
         elif IS_TRACE:
-            from .store import Store
+            from .playbook import validate_plan
 
-            store = Store(args.db)
+            plan = validate_plan(read(args.plan))
+            connection = sqlite3.connect(
+                Path(args.db).resolve().as_uri() + "?mode=ro", uri=True
+            )
             try:
-                result = execute_plan(store.spans(), read(args.plan))
+                spans = [
+                    json.loads(row[0])
+                    for row in connection.execute(
+                        "SELECT raw FROM spans ORDER BY run_id, trace_id, span_id"
+                    )
+                ]
+                result = execute_plan(spans, plan)
             finally:
-                store.close()
+                connection.close()
         else:
             result = execute_plan(
                 read(args.scenario), read(args.cases), read(args.plan)

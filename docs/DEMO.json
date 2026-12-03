@@ -1,68 +1,60 @@
 {
-  "format": "fixtureharbor-plan/1",
-  "name": "Portable rehearsal",
-  "source": "offline synthetic rehearsal",
-  "scenario_sha256": "9ad51ff2b8184b8c880ac59b3ea6af084b25132f8425ac1c5e087cf5e21fe7ab",
-  "passed": true,
-  "suites": [
+  "format": "fixtureharbor-receipt-diff/1",
+  "steps": [
     {
-      "name": "smoke",
-      "config": {
-        "name": "smoke"
-      },
-      "cases": [
-        {
-          "name": "probe-case",
-          "passed": true,
-          "steps": [
-            {
-              "index": 1,
-              "passed": true,
-              "rule": "probe",
-              "matched": true,
-              "status": 200,
-              "state": "done",
-              "assertion": "7cd85494eb375cc958155aca095fd0bae01e24f777c4ce4059e2edb82324618c"
-            }
-          ]
-        }
-      ],
-      "checks": [],
-      "passed": true
+      "suite": "repeat-isolated",
+      "case": "probe-case",
+      "kind": "response",
+      "comparable": true,
+      "reason": null,
+      "new_failure": true,
+      "recovered": false,
+      "step": 1
     },
     {
-      "name": "repeat-isolated",
-      "config": {
-        "name": "repeat-isolated"
-      },
-      "cases": [
-        {
-          "name": "probe-case",
-          "passed": true,
-          "steps": [
-            {
-              "index": 1,
-              "passed": true,
-              "rule": "probe",
-              "matched": true,
-              "status": 200,
-              "state": "done",
-              "assertion": "7cd85494eb375cc958155aca095fd0bae01e24f777c4ce4059e2edb82324618c"
-            }
-          ]
-        }
-      ],
-      "checks": [],
-      "passed": true
+      "suite": "smoke",
+      "case": "probe-case",
+      "kind": "response",
+      "comparable": true,
+      "reason": null,
+      "new_failure": true,
+      "recovered": false,
+      "step": 1
     }
   ],
-  "plan_preview": {
-    "valid": true,
-    "name": "Portable rehearsal",
-    "suites": [
-      "smoke",
-      "repeat-isolated"
-    ],
-    "plan_sha256": "3d8796dcb5b806aa4c4d1a5be14e5dd9fb2578cb344c8b8c45d88f790ae65159"
-  }
+  "suite_counts": [
+    {
+      "suite": "repeat-isolated",
+      "before": {
+        "steps": 1,
+        "failed_steps": 0,
+        "failed_policies": 0,
+        "request_identity_known_steps": 1
+      },
+      "after": {
+        "steps": 1,
+        "failed_steps": 1,
+        "failed_policies": 0,
+        "request_identity_known_steps": 1
+      },
+      "semantics": "observed counts only; not a same-request regression claim"
+    },
+    {
+      "suite": "smoke",
+      "before": {
+        "steps": 1,
+        "failed_steps": 0,
+        "failed_policies": 0,
+        "request_identity_known_steps": 1
+      },
+      "after": {
+        "steps": 1,
+        "failed_steps": 1,
+        "failed_policies": 0,
+        "request_identity_known_steps": 1
+      },
+      "semantics": "observed counts only; not a same-request regression claim"
+    }
+  ],
+  "raw_values_included": false
 }
