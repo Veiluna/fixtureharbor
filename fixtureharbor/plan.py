@@ -123,3 +123,13 @@ def case_names(value):
 
 
 OPTIONS["cases"] = case_names
+
+
+def required_rule(value):
+    named(value, "require_rule")
+
+
+OPTIONS["require_rule"] = required_rule
+CHECKS["require_rule"] = lambda evidence, value: any(
+    s["rule"] == value for s in evidence["steps"]
+)

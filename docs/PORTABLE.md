@@ -16,6 +16,7 @@ Plan JSON (`plan.json`):
 Optional suite checks (all combine):
 
 - `cases`: ["probe-case"] — nonempty unique existing case names.
+- `require_rule`: "probe" — at least one hit within the suite.
 
 ## Explicit synthetic inputs
 
