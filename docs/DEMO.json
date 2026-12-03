@@ -15,16 +15,14 @@
         "before": 200,
         "after": 500
       },
-      "state_changed": {
-        "before": {
-          "from": "ready",
-          "to": "done"
-        },
-        "after": {
-          "from": "ready",
-          "to": "ready"
-        }
-      }
+      "state_changed": null
+    },
+    {
+      "suite": "repeat-isolated",
+      "case": "probe-case",
+      "step": 2,
+      "comparable": false,
+      "change": "step_added"
     },
     {
       "suite": "smoke",
@@ -40,16 +38,14 @@
         "before": 200,
         "after": 500
       },
-      "state_changed": {
-        "before": {
-          "from": "ready",
-          "to": "done"
-        },
-        "after": {
-          "from": "ready",
-          "to": "ready"
-        }
-      }
+      "state_changed": null
+    },
+    {
+      "suite": "smoke",
+      "case": "probe-case",
+      "step": 2,
+      "comparable": false,
+      "change": "step_added"
     }
   ],
   "suite_counts": [
@@ -62,10 +58,10 @@
         "request_identity_known_steps": 1
       },
       "after": {
-        "steps": 1,
-        "failed_steps": 1,
+        "steps": 2,
+        "failed_steps": 2,
         "failed_policies": 0,
-        "request_identity_known_steps": 1
+        "request_identity_known_steps": 2
       },
       "semantics": "observed counts only; not a same-request regression claim"
     },
@@ -78,10 +74,10 @@
         "request_identity_known_steps": 1
       },
       "after": {
-        "steps": 1,
-        "failed_steps": 1,
+        "steps": 2,
+        "failed_steps": 2,
         "failed_policies": 0,
-        "request_identity_known_steps": 1
+        "request_identity_known_steps": 2
       },
       "semantics": "observed counts only; not a same-request regression claim"
     }

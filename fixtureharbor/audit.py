@@ -294,3 +294,19 @@ METRICS["state_changed"] = lambda a, b: (
         else None
     )
 )
+
+
+def step_change(key, a, b, left, right):
+    other = left if a is None else right
+    if any(k[:2] == key[:2] for k in other):
+        return {
+            "suite": key[0],
+            "case": key[1],
+            "step": key[2],
+            "comparable": False,
+            "change": "step_added" if a is None else "step_removed",
+        }
+    return None
+
+
+STRUCTURAL.append(step_change)

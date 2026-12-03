@@ -1,6 +1,6 @@
-# FixtureHarbor v3.4.0 — State transition changes / 状态转移变化
+# FixtureHarbor v3.5.0 — Step additions and removals / 步骤增删
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.4.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.5.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -35,16 +35,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
       "before": 200,
       "after": 500
     },
-    "state_changed": {
-      "before": {
-        "from": "ready",
-        "to": "done"
-      },
-      "after": {
-        "from": "ready",
-        "to": "ready"
-      }
-    }
+    "state_changed": null
   }
 }
 ```
