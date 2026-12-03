@@ -137,6 +137,13 @@ def tie_candidates(scenario, **options):
     }
 
 
+def transitions(scenario, **options):
+    return {
+        "meaning": "structurally possible; request satisfiability and priority not evaluated",
+        "edges": edges(scenario),
+    }
+
+
 FEATURES = {
     "routes": routes,
     "methods": methods,
@@ -148,4 +155,5 @@ FEATURES = {
     "route-clusters": route_clusters,
     "priorities": priorities,
     "tie-candidates": tie_candidates,
+    "transitions": transitions,
 }
