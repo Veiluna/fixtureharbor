@@ -143,3 +143,14 @@ OPTIONS["forbid_rule"] = forbidden_rule
 CHECKS["forbid_rule"] = lambda evidence, value: all(
     s["rule"] != value for s in evidence["steps"]
 )
+
+
+def required_status(value):
+    if type(value) is not int or not 100 <= value <= 599:
+        raise Invalid("require_status must be an HTTP status integer")
+
+
+OPTIONS["require_status"] = required_status
+CHECKS["require_status"] = lambda evidence, value: any(
+    s["status"] == value for s in evidence["steps"]
+)

@@ -9,7 +9,7 @@
       "name": "smoke",
       "config": {
         "name": "smoke",
-        "forbid_rule": "absent"
+        "require_status": 200
       },
       "cases": [
         {
@@ -30,7 +30,7 @@
       ],
       "checks": [
         {
-          "check": "forbid_rule",
+          "check": "require_status",
           "passed": true
         }
       ],

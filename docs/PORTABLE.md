@@ -18,6 +18,7 @@ Optional suite checks (all combine):
 - `cases`: ["probe-case"] — nonempty unique existing case names.
 - `require_rule`: "probe" — at least one hit within the suite.
 - `forbid_rule`: "probe" — zero hits within the suite.
+- `require_status`: 200 — at least one response with this status.
 
 ## Explicit synthetic inputs
 

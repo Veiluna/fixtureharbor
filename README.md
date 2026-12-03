@@ -1,6 +1,6 @@
-# FixtureHarbor v2.3.0 — Forbidden rule checks / 禁止规则命中
+# FixtureHarbor v2.4.0 — Required response status / 必需响应状态
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.3.0/fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v2.4.0/fixtureharbor.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,7 +26,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "name": "smoke",
     "checks": [
       {
-        "check": "forbid_rule",
+        "check": "require_status",
         "passed": true
       }
     ],
