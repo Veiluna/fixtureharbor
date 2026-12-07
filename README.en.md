@@ -1,8 +1,8 @@
-# FixtureHarbor v3.27.0 · Directional comparison swap and recompute
+# FixtureHarbor v3.28.0 · Explicit current/pair regression staging
 
-[Download v3.27.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.27.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download v3.28.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.28.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
 
-**交换比较方向并实际重新计算**
+**显式构建当前版本或比较对回归并由用户运行**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-scenario.json` → preview → Validate & import previewed sce
 
 选择 `synthetic-scenario.json` → 预览 → Validate & import previewed scenario。选择 `synthetic-case.json` → 预览 → Load previewed case。点击 Run all steps，可观察两个步骤通过，状态依次 cart → placed → paid，并显示实际使用的完整版本 SHA256。把首步预期 status 从 201 改为 200 后重跑，可看到第 1 步断言失败，第 2 步通过。外部场景与用例须为显式合成输入；用例是单个对象。
 
-Current release demonstration / 本版可判定演示：Swap before / after and compare: both selector values exchange and the recomputed result labels Before and After in that direction. / 交换后两个版本选择值互换，重新计算的结果明确标注方向。
+Current release demonstration / 本版可判定演示：Stage current version or comparison pair: ordered hashes populate but no execution occurs; click Locate first deviation to run. / 构建当前或比较对仅填入有序哈希，明确点击 Locate first deviation 后才执行。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable rehearsal onboarding / 选择场景、载入用例、执行与结果入门导航
@@ -39,6 +39,7 @@ Cumulative operations / 累积操作:
 - v3.25.0: Body-free Markdown investigation export / 导出默认省略请求响应正文的 Markdown 清单
 - v3.26.0: Immutable version search and full hash inspection / 搜索不可变版本并核查完整哈希与实际规则摘要
 - v3.27.0: Directional comparison swap and recompute / 交换比较方向并实际重新计算
+- v3.28.0: Explicit current/pair regression staging / 显式构建当前版本或比较对回归并由用户运行
 
 ---
 

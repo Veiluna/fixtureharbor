@@ -277,6 +277,10 @@ uxButton("swap-versions","交换前后版本并重新比较",()=>{
     return compareCurrent();
 },$("compare").parentElement);
 
+// v3.28.0 · Explicit current/pair regression staging
+
+uxButton("regression-current","构建当前版本回归入口",()=>{$("trace-versions").value=$("version").value;$("trace-versions").focus();$("notice").textContent="已填入当前不可变版本。请核对有序哈希，再明确点击定位首个偏差。";},$("trace").parentElement);uxButton("regression-pair","构建比较对回归入口",()=>{$("trace-versions").value=$("before").value+"\n"+$("after").value;$("trace-versions").focus();$("notice").textContent="已按前后顺序填入比较对。请核对有序哈希，再明确点击定位首个偏差。";},$("trace").parentElement);
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
