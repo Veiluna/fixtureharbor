@@ -202,6 +202,10 @@ function rawMember(source, key) {
 }
 const plannedStep=el("select");plannedStep.id="planned-step";plannedStep.setAttribute("aria-label","计划步骤");const expectedPreview=el("pre");expectedPreview.id="expected-preview";planBox.before(plannedStep);plannedStep.after(expectedPreview);function previewExpected(){try{const source=$("case").value;JSON.parse(source);const step=rawMember(rawMember(source,"steps"),Number(plannedStep.value));expectedPreview.textContent=rawMember(step,"expect")??"{}";}catch(e){expectedPreview.textContent="尚无有效的预期断言。";}}function updatePlannedSteps(){const old=plannedStep.value;plannedStep.replaceChildren();try{JSON.parse($("case").value).steps.forEach((s,i)=>{const o=el("option","步骤 "+(i+1));o.value=String(i);plannedStep.append(o);});if([...plannedStep.options].some(o=>o.value===old))plannedStep.value=old;}catch{}previewExpected();}plannedStep.addEventListener("change",previewExpected);$("case").addEventListener("input",updatePlannedSteps);updatePlannedSteps();
 
+// v3.16.0 · Failed-step filter
+
+let failedOnly=false;const failedButton=uxButton("failed-only","只看失败：关闭",()=>{failedOnly=!failedOnly;failedButton.textContent="只看失败："+(failedOnly?"开启":"关闭");uxRender();},uxTools);ux.filters.push(rows=>failedOnly?rows.filter(s=>s.passed===false):rows);
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
