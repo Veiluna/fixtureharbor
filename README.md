@@ -1,6 +1,6 @@
-# FixtureHarbor v3.26.0：搜索不可变版本并核查完整哈希与实际规则摘要
+# FixtureHarbor v3.27.0：交换比较方向并实际重新计算
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.26.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.27.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,7 +15,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 选择场景文件并预览，点击“校验并导入预览场景”才保存不可变版本。选择单个用例 JSON 对象，预览后点击“载入预览用例”。点击“运行全部步骤”，可看到 2 步通过，状态依次 cart → placed → paid；列表显示实际版本完整 SHA256。把首步预期 status 从 201 改为 200 后再运行，第 1 步失败、第 2 步通过。
 
-本版可判定演示：**搜索不存在内容显示 0 项；搜索 Synthetic 并检查可见完整哈希及实际规则摘要。**
+本版可判定演示：**交换后两个版本选择值互换，重新计算的结果明确标注方向。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -40,6 +40,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.24.0：在会话内收集失败调查项并移除或清空
 - v3.25.0：导出默认省略请求响应正文的 Markdown 清单
 - v3.26.0：搜索不可变版本并核查完整哈希与实际规则摘要
+- v3.27.0：交换比较方向并实际重新计算
 
 ## 其他既有入口
 

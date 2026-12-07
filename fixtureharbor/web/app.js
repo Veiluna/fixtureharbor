@@ -37,6 +37,7 @@ async function refresh(selected) {
     return option;
   }));
   if (selected) { $("version").value = selected; reset(); }
+  invalidateComparison();
   for (const id of ["before", "after"]) {
     $(id).replaceChildren(...[...$("version").options].map(option => option.cloneNode(true)));
   }
@@ -119,9 +120,29 @@ $("case").value = pretty({name: "Synthetic order contract", steps: [{
 
 $("environment").addEventListener("input", reset);
 
-action("compare", async () => {
-  $("comparison-result").textContent = (await api("compare", {before: $("before").value, after: $("after").value})).display_text;
-});
+let comparisonGeneration = 0;
+function invalidateComparison() {
+    comparisonGeneration++;
+    $("comparison-result").textContent = "版本选择已更改，请重新比较。";
+}
+async function compareCurrent() {
+    const generation = ++comparisonGeneration;
+    const before = $("before").value, after = $("after").value;
+    const stillCurrent = () => generation === comparisonGeneration &&
+        $("before").value === before && $("after").value === after;
+    const title = "前版本 " + before + " → 后版本 " + after + "\n";
+    $("comparison-result").textContent = title + "正在重新计算…";
+    try {
+        const result = await api("compare", {before, after});
+        if (stillCurrent()) $("comparison-result").textContent = title + result.display_text;
+    } catch (error) {
+        if (stillCurrent()) $("comparison-result").textContent = title + "比较失败：" + zhError(error.message);
+    }
+}
+for (const selector of ["before","after"]) {
+    $(selector).addEventListener("change", invalidateComparison);
+}
+action("compare", compareCurrent);
 
 action("export-report", async () => {
   const result = await api("report", {version: $("version").value, case_source: $("case").value, environment_source: $("environment").value});
@@ -246,6 +267,15 @@ function markdownText(value){return String(value).replace(/[\\`*_{}\[\]<>#|!]/g,
 // v3.26.0 · Immutable version search and full hash inspection
 
 const versionSearch=el("input");versionSearch.id="version-search";versionSearch.placeholder="搜索不可变版本";versionSearch.setAttribute("aria-label","搜索不可变版本");$("version").before(versionSearch);const versionResults=el("div");versionResults.id="version-search-results";versionSearch.after(versionResults);let versionSearchEpoch=0;async function searchVersions(){const generation=++versionSearchEpoch,versions=await api("versions");if(generation!==versionSearchEpoch)return;const q=versionSearch.value.toLowerCase(),found=versions.filter(v=>(v.name+" "+v.version).toLowerCase().includes(q));versionResults.replaceChildren(el("p",found.length+" 个不可变版本匹配"));for(const v of found){const row=el("div");row.append(el("p",v.name+" / 完整 SHA256："+v.version));uxButton("inspect-version-"+v.version.slice(0,12),"检查规范化场景摘要",async()=>{const data=await api("scenario",{version:v.version});const parsed=JSON.parse(data.source),pre=el("pre",pretty({version:v.version,name:parsed.name,rules:parsed.rules.map(r=>({id:r.id,method:r.when?.method,path:r.when?.path,state:r.state??null,next:r.next??null}))}));row.append(pre);},row);versionResults.append(row);}}versionSearch.addEventListener("input",searchVersions);searchVersions().catch(e=>$("notice").textContent=zhError(e.message));
+
+// v3.27.0 · Directional comparison swap and recompute
+
+uxButton("swap-versions","交换前后版本并重新比较",()=>{
+    const before=$("before").value;
+    $("before").value=$("after").value;
+    $("after").value=before;
+    return compareCurrent();
+},$("compare").parentElement);
 
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
