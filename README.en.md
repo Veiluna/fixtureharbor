@@ -1,8 +1,8 @@
-# FixtureHarbor v3.16.0 · Failed-step filter
+# FixtureHarbor v3.17.0 · First-failure navigation
 
-[Download v3.16.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.16.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download v3.17.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.17.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
 
-**只看失败步骤并恢复全部**
+**一键定位首个失败步骤**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-scenario.json` → preview → Validate & import previewed sce
 
 选择 `synthetic-scenario.json` → 预览 → Validate & import previewed scenario。选择 `synthetic-case.json` → 预览 → Load previewed case。点击 Run all steps，可观察两个步骤通过，状态依次 cart → placed → paid，并显示实际使用的完整版本 SHA256。把首步预期 status 从 201 改为 200 后重跑，可看到第 1 步断言失败，第 2 步通过。外部场景与用例须为显式合成输入；用例是单个对象。
 
-Current release demonstration / 本版可判定演示：After intentionally changing first expected status to 200, Failed steps shows 1 row; switch off restores 2. / 故意把首步预期改为 200 后，仅失败筛选显示 1 项，关闭恢复 2 项。
+Current release demonstration / 本版可判定演示：After that failing run, Locate first failure focuses Step 1; an all-passing run reports no failure to locate. / 失败运行后定位首错聚焦第 1 步，全部通过时明确无失败项。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable rehearsal onboarding / 选择场景、载入用例、执行与结果入门导航
@@ -28,6 +28,7 @@ Cumulative operations / 累积操作:
 - v3.14.0: Live planned-step preview / 执行前实时查看计划步骤与摘要
 - v3.15.0: Read-only planned assertion inspection / 选择计划步骤查看预期断言而不执行
 - v3.16.0: Failed-step filter / 只看失败步骤并恢复全部
+- v3.17.0: First-failure navigation / 一键定位首个失败步骤
 
 ---
 
