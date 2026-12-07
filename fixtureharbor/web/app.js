@@ -222,6 +222,10 @@ const transitionFilter=el("select");transitionFilter.id="transition-filter";tran
 
 const ruleFilter=el("select");ruleFilter.id="rule-filter";ruleFilter.setAttribute("aria-label","已观察的匹配规则");uxTools.append(ruleFilter);ux.filters.push(rows=>ruleFilter.value?rows.filter(s=>s.actual?.rule===ruleFilter.value):rows);ruleFilter.addEventListener("change",uxRender);ux.after.push(()=>{const old=ruleFilter.value,values=[...new Set((ux.report?.steps||[]).map(s=>s.actual?.rule).filter(v=>typeof v==="string"))].sort();ruleFilter.replaceChildren(el("option","全部匹配规则"));ruleFilter.firstChild.value="";for(const value of values){const o=el("option",value);o.value=value;ruleFilter.append(o);}if(values.includes(old))ruleFilter.value=old;});
 
+// v3.21.0 · Explicit unmatched request filter
+
+let unmatchedOnly=false;const unmatchedButton=uxButton("未匹配-only","只看明确未匹配：关闭",()=>{unmatchedOnly=!unmatchedOnly;unmatchedButton.textContent="只看明确未匹配："+(unmatchedOnly?"开启":"关闭");uxRender();},uxTools);ux.filters.push(rows=>unmatchedOnly?rows.filter(s=>s.actual?.matched===false):rows);ux.decorate.push((s,row)=>row.append(el("p","匹配观测："+(s.actual?.matched===false?"明确未匹配":s.actual?.matched===true?"已匹配":"未知 / 缺少观测"))));
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
