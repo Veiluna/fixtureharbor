@@ -214,6 +214,10 @@ uxButton("first-failure","定位首个失败步骤",()=>{if(!ux.report)throw Err
 
 ux.decorate.push((step,row)=>{const evidence=row.querySelector(".evidence"),details=el("details"),summary=el("summary","预期 / 实际证据");details.open=true;details.append(summary,evidence);row.querySelector(".result-head").after(details);});
 
+// v3.19.0 · Observed state transition filter
+
+const transitionFilter=el("select");transitionFilter.id="transition-filter";transitionFilter.setAttribute("aria-label","已观察的状态转换");uxTools.append(transitionFilter);const transitionKey=s=>JSON.stringify([s.actual?.state_before??null,s.actual?.state??null]);ux.filters.push(rows=>transitionFilter.value?rows.filter(s=>transitionKey(s)===transitionFilter.value):rows);transitionFilter.addEventListener("change",uxRender);ux.after.push(()=>{const old=transitionFilter.value,values=[...new Set((ux.report?.steps||[]).map(transitionKey))];transitionFilter.replaceChildren(el("option","全部已观察转换"));transitionFilter.firstChild.value="";for(const key of values){const [a,b]=JSON.parse(key),o=el("option",(a??"unknown")+" → "+(b??"unknown"));o.value=key;transitionFilter.append(o);}if(values.includes(old))transitionFilter.value=old;});
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
