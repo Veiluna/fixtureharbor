@@ -235,6 +235,10 @@ uxButton("apply-environment","校验并应用合成环境",async()=>{const gener
 
 function stepIdentity(s){return {version:ux.report.version,case:ux.report.name,step_index:s.index,passed:s.passed,matched:s.actual?.matched??null,rule:s.actual?.rule??null,state_before:s.actual?.state_before??null,state_after:s.actual?.state??null};}ux.decorate.push((s,row)=>uxButton("export-step-"+s.index,"导出步骤定位单",()=>uxDownload("fixture-step-"+s.index+".json",pretty(stepIdentity(s))),row));
 
+// v3.24.0 · Session failure investigation list
+
+const investigationBox=el("section");investigationBox.id="investigation-list";$("results").after(investigationBox);function showInvestigation(){investigationBox.replaceChildren(el("h3","会话失败调查清单 · "+ux.chosen.size));for(const [key,item] of ux.chosen){const p=el("p",item.version+" / "+item.case+" / 步骤 "+item.step_index);uxButton("remove-investigation-"+item.step_index,"移除",()=>{ux.chosen.delete(key);showInvestigation();},p);investigationBox.append(p);}}ux.decorate.push((s,row)=>{if(s.passed===false)uxButton("choose-step-"+s.index,"将失败项加入调查",()=>{const item=stepIdentity(s);ux.chosen.set(JSON.stringify([item.version,item.case,item.step_index,ux.report.case_source,ux.report.environment_source]),item);showInvestigation();},row);});uxButton("clear-investigation","清空调查清单",()=>{ux.chosen.clear();showInvestigation();},uxTools);showInvestigation();
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
