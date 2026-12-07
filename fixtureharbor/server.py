@@ -137,6 +137,12 @@ def create_server(db, version, host="127.0.0.1", port=8765):
                 return
             if path == "/__fixtureharbor/versions" and self.command == "GET":
                 return self.reply(200, store.versions())
+            if path == "/__fixtureharbor/environment-preview" and self.command == "POST":
+                from .environment import validate_environment
+
+                values = source_document(payload, "environment", {})
+                validate_environment(values)
+                return self.reply(200, {"keys": sorted(values)})
             if path == "/__fixtureharbor/import" and self.command == "POST":
                 document = loads(payload["source"]) if "source" in payload else payload
                 digest = store.add(document)

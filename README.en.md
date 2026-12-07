@@ -1,8 +1,8 @@
-# FixtureHarbor v3.21.0 · Explicit unmatched request filter
+# FixtureHarbor v3.22.0 · Validated explicit synthetic environment editing
 
-[Download v3.21.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.21.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download v3.22.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.22.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
 
-**只看明确未匹配步骤，缺失观测单独说明**
+**校验显式合成环境键，错误保持上次有效状态**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-scenario.json` → preview → Validate & import previewed sce
 
 选择 `synthetic-scenario.json` → 预览 → Validate & import previewed scenario。选择 `synthetic-case.json` → 预览 → Load previewed case。点击 Run all steps，可观察两个步骤通过，状态依次 cart → placed → paid，并显示实际使用的完整版本 SHA256。把首步预期 status 从 201 改为 200 后重跑，可看到第 1 步断言失败，第 2 步通过。外部场景与用例须为显式合成输入；用例是单个对象。
 
-Current release demonstration / 本版可判定演示：Explicitly unmatched shows 0 rows for the matching pair; turning it off restores 2 with observed matched labels. / 配对用例无未匹配请求，此筛选显示 0 项，关闭后恢复 2 项并显示实际匹配状态。
+Current release demonstration / 本版可判定演示：Apply {"demo_key":"synthetic"}; then try {"bad-key":"no"}: validation errors and the applied environment still contains demo_key. / 先应用合法 demo_key，再提交 bad-key，校验报错且保留上一合法环境。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable rehearsal onboarding / 选择场景、载入用例、执行与结果入门导航
@@ -33,6 +33,7 @@ Cumulative operations / 累积操作:
 - v3.19.0: Observed state transition filter / 按已观察状态转换查看轨迹
 - v3.20.0: Matching-rule result filter / 按实际匹配规则查看结果步骤
 - v3.21.0: Explicit unmatched request filter / 只看明确未匹配步骤，缺失观测单独说明
+- v3.22.0: Validated explicit synthetic environment editing / 校验显式合成环境键，错误保持上次有效状态
 
 ---
 
