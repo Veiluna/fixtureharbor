@@ -231,6 +231,10 @@ let unmatchedOnly=false;const unmatchedButton=uxButton("未匹配-only","只看�
 $("environment").readOnly=true;const environmentEditor=el("textarea");environmentEditor.id="environment-editor";environmentEditor.setAttribute("aria-label","拟应用的显式合成环境 JSON");environmentEditor.value=$("environment").value;$("environment").after(environmentEditor);const envPreview=el("p");envPreview.id="environment-preview";environmentEditor.after(envPreview);let environmentGeneration=0;environmentEditor.addEventListener("input",()=>{environmentGeneration++;envPreview.textContent="草稿已修改，尚未应用。";});
 uxButton("apply-environment","校验并应用合成环境",async()=>{const generation=++environmentGeneration,source=environmentEditor.value;let result;try{result=await api("environment-preview",{environment_source:source});}catch(error){if(generation===environmentGeneration)throw error;return;}if(generation!==environmentGeneration||environmentEditor.value!==source)return;$("environment").value=source;reset();envPreview.textContent="已应用显式合成键名："+(result.keys.join(", ")||"无");},environmentEditor.parentElement);
 
+// v3.23.0 · Minimal executed-step locator export
+
+function stepIdentity(s){return {version:ux.report.version,case:ux.report.name,step_index:s.index,passed:s.passed,matched:s.actual?.matched??null,rule:s.actual?.rule??null,state_before:s.actual?.state_before??null,state_after:s.actual?.state??null};}ux.decorate.push((s,row)=>uxButton("export-step-"+s.index,"导出步骤定位单",()=>uxDownload("fixture-step-"+s.index+".json",pretty(stepIdentity(s))),row));
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
