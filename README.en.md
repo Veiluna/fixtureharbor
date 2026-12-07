@@ -1,8 +1,8 @@
-# FixtureHarbor v3.10.0 · Actionable rehearsal onboarding
+# FixtureHarbor v3.11.0 · Local scenario preview and explicit immutable import
 
-[Download v3.10.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.10.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
+[Download v3.11.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.11.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT
 
-**选择场景、载入用例、执行与结果入门导航**
+**本地场景文件预览、取消和明确校验导入**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -14,14 +14,15 @@ python fixtureharbor.pyz serve synthetic-scenario.json --db rehearsal.sqlite3 --
 
 Maintainer workflow guide / 维护人实发通用攻略: https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
 
-The bundled synthetic scenario is selected at launch. Paste modified scenario JSON into Scenario JSON → Validate & import. Paste the contents of `synthetic-case.json` into Case JSON. Click Run all steps. Observe two passing steps, cart → placed → paid, under the selected full SHA256 version. To inspect a real assertion failure, edit the first expected status from 201 to 200, then run again: step 1 fails and step 2 passes. External scenario/case files must be explicit synthetic inputs; a case is one object, not an array.
+Select `synthetic-scenario.json` → preview → Validate & import previewed scenario. Paste the contents of `synthetic-case.json` into Case JSON. Click Run all steps. Observe two passing steps, cart → placed → paid, under the selected full SHA256 version. To inspect a real assertion failure, edit the first expected status from 201 to 200, then run again: step 1 fails and step 2 passes. External scenario/case files must be explicit synthetic inputs; a case is one object, not an array.
 
-启动后已选合成场景；修改场景时将 JSON 粘贴到 Scenario JSON 后点击 Validate & import。把 `synthetic-case.json` 内容粘贴到 Case JSON。点击 Run all steps，可观察两个步骤通过，状态依次 cart → placed → paid，并显示实际使用的完整版本 SHA256。把首步预期 status 从 201 改为 200 后重跑，可看到第 1 步断言失败，第 2 步通过。外部场景与用例须为显式合成输入；用例是单个对象。
+选择 `synthetic-scenario.json` → 预览 → Validate & import previewed scenario。把 `synthetic-case.json` 内容粘贴到 Case JSON。点击 Run all steps，可观察两个步骤通过，状态依次 cart → placed → paid，并显示实际使用的完整版本 SHA256。把首步预期 status 从 201 改为 200 后重跑，可看到第 1 步断言失败，第 2 步通过。外部场景与用例须为显式合成输入；用例是单个对象。
 
-Current release demonstration / 本版可判定演示：Click 1 · Select scenario: the Scenario JSON editor receives focus; navigate through case, run and actual results. / 点击第 1 步聚焦场景编辑器，后续入口直达用例、运行与真实结果。
+Current release demonstration / 本版可判定演示：Select synthetic-scenario.json; Cancel leaves the selected version unchanged; preview again and Validate & import saves its canonical version. / 选择场景后取消不改变版本；再次预览并明确校验导入才保存不可变版本。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable rehearsal onboarding / 选择场景、载入用例、执行与结果入门导航
+- v3.11.0: Local scenario preview and explicit immutable import / 本地场景文件预览、取消和明确校验导入
 
 ---
 

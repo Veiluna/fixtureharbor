@@ -1,3 +1,3 @@
 """FixtureHarbor: deterministic, local synthetic API scenarios."""
 
-__version__ = "3.10.0"
+__version__ = "3.11.0"

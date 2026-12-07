@@ -153,6 +153,14 @@ const originalShowStep=showStep;
 function uxRows(){return ux.report?ux.filters.reduce((rows,fn)=>fn(rows),ux.report.steps.slice()):[];}
 function uxRender(){const rows=uxRows();$("results").replaceChildren();for(const s of rows){originalShowStep(s);const row=$("results").lastElementChild;row.id="result-step-"+s.index;row.tabIndex=-1;for(const fn of ux.decorate)fn(s,row);}$("result-count").textContent=ux.report?rows.length+" 项匹配 / "+ux.report.steps.length+" 个已观测步骤 / 实际版本 "+ux.report.version:"尚无观测结果。请明确运行所选用例。";for(const fn of ux.after)fn(rows);}
 
+// v3.11.0 · Local scenario preview and explicit immutable import
+
+let pendingScenario=null, scenarioRead=0;
+const scenarioFile=el("input");scenarioFile.type="file";scenarioFile.accept=".json,application/json";scenarioFile.id="scenario-file";scenarioFile.setAttribute("aria-label","本地合成场景文件");$("scenario").before(scenarioFile);const scenarioPreview=el("pre");scenarioPreview.id="scenario-file-preview";scenarioFile.after(scenarioPreview);
+scenarioFile.addEventListener("change",async()=>{const generation=++scenarioRead;pendingScenario=null;scenarioPreview.textContent="尚无已完成的场景预览。";const f=scenarioFile.files[0];if(!f)return;try{if(f.size>900000)throw Error("场景文件超过预览大小限制。");const source=await f.text();if(generation!==scenarioRead||scenarioFile.files[0]!==f)return;const data=JSON.parse(source);if(!data||typeof data!=="object"||Array.isArray(data))throw Error("场景必须为 JSON 对象。");pendingScenario=source;scenarioPreview.textContent=f.name+" · 仅预览，尚未存储\n"+source;}catch(e){if(generation===scenarioRead)scenarioPreview.textContent=zhError(e.message);}});
+uxButton("confirm-scenario-file","校验并导入预览场景",()=>{if(pendingScenario===null)throw Error("请先预览场景文件。");$("scenario").value=pendingScenario;pendingScenario=null;scenarioPreview.textContent="已请求校验并不可变导入。";$("import").click();},scenarioPreview.parentElement);
+uxButton("cancel-scenario-file","取消场景文件预览",()=>{scenarioRead++;pendingScenario=null;scenarioFile.value="";scenarioPreview.textContent="已取消，所选不可变版本保持不变。";},scenarioPreview.parentElement);
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
