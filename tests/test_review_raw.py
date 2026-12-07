@@ -105,5 +105,5 @@ class RawWorkbenchReview(unittest.TestCase):
         self.assertTrue(result["passed"])
         status, report = self.api("report", payload)
         self.assertEqual(status, 200, report)
-        self.assertIn("FixtureHarbor / PASS", report["html"])
+        self.assertIn("FixtureHarbor / 通过", report["html"])
         self.assertIn("${missing}", report["html"])

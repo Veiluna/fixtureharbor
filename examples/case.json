@@ -1,0 +1,29 @@
+{
+  "name": "Synthetic order lifecycle",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders"
+      },
+      "expect": {
+        "status": 201,
+        "body": {
+          "id": "order-demo",
+          "total": 42,
+          "currency": "SYN"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders/order-demo/pay"
+      },
+      "expect": {
+        "status": 200,
+        "state": "paid"
+      }
+    }
+  ]
+}

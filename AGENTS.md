@@ -1,9 +1,11 @@
-# FixtureHarbor repository instructions
+# FixtureHarbor 项目约定
 
-These instructions apply only inside this repository. The user authorizes autonomous implementation, independent review, fixes, re-review and release for this repository; do not request user approval for review findings here.
+所有者授权维护代理自主实施、独立评审、自动修正评审意见并复审，独立复审及检查通过后直接发布，无需用户逐条审核。每个实现均须在不同的全新会话按实际源码 diff 和完整证据评审。仅使用授权身份 Veiluna 发布；旧 tag 不修改。实现代理本轮不自行 git 或发布，由主维护代理统一执行。
 
-Keep the product local and synthetic: numeric loopback binds only, no upstream network, no environment or credential discovery. All adapters share core validation/matching/state transitions. Preserve strict JSON types, missing values, receipt identity, immutable version hashes and transaction boundaries.
+产品保持本地、明确合成：仅绑定数字回环地址，不访问上游网络，不发现系统环境或凭据。全部适配器共用核心校验、匹配与状态转换。保留严格 JSON 类型、缺失值、回执身份、不可变版本哈希和事务边界。
 
-Before implementation add a failing acceptance test. Run cumulative unittest discovery and build twice; verify identical SHA256. Verify Python 3.11 and a newer supported Python. Keep each release a real increment, with source, tests, bilingual README, current RELEASE_NOTES.md, MIT LICENSE and root fixtureharbor.pyz built by build.py. No bytecode, databases, secrets, absolute machine paths or generation tools in release source.
+先添加失败的验收测试，再实现。运行累积 unittest、lint，使用 Python 3.11 与较新受支持解释器构建两次，核对 SHA256 相同。每版必须为真实增量，包含源码、测试、中文 README、可选独立英文文档、本版 RELEASE_NOTES.md、MIT LICENSE 与 build.py 生成的根 fixtureharbor.pyz。字节码、数据库、秘密、绝对机器路径或私人生成器不得进入发布源码。
 
-Use an independent fresh reviewer for every implementation, give the reviewer the actual source diff and complete test evidence, fix accepted defects autonomously, and obtain re-review before release. Publish only after independent review succeeds. Never describe simulated tests as real sockets or browser execution. Browser work needs a real Chromium run; record external request inventory and package-resource behavior outside the checkout.
+浏览器验收必须运行实际 Chromium，记录外部请求清单，并在检出目录外核对打包资源。不得把模拟测试描述为真实 socket 或浏览器执行。
+
+页面默认简体中文，覆盖现有及新增静态与动态控件、说明、导航、placeholder、aria、空态、错误、导出、独立 HTML 报告与打印交接页。README.md 和中文用法页正文使用简体中文；英文可保留独立链接。机器字段、代码、命令、用户文本、版本及哈希保持原样。每个新版本实际验证中文默认和功能。

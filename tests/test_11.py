@@ -20,7 +20,7 @@ class Workbench(unittest.TestCase):
                 c.request("GET", "/__fixtureharbor/")
                 r = c.getresponse()
                 self.assertEqual(r.status, 200)
-                self.assertIn(b"Scenario workbench", r.read())
+                self.assertIn("场景工作台".encode("utf-8"), r.read())
                 c.request("POST", "/__fixtureharbor/import", body=json.dumps(sample()))
                 r = c.getresponse()
                 self.assertEqual(json.loads(r.read())["version"], v)

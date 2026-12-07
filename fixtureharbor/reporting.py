@@ -70,19 +70,20 @@ def junit(result):
 def html_report(result):
     import html
 
-    escape = lambda v: html.escape(evidence_json(v), quote=True)
+    def escape(value):
+        return html.escape(evidence_json(value), quote=True)
     blocks = []
     for case in result["cases"]:
         rows = []
         for step in case["steps"]:
             rows.append(
-                "<article><h3>Step "
+                "<article><h3>步骤 "
                 + str(step["index"])
                 + " / "
-                + ("PASS" if step["passed"] else "FAIL")
-                + '</h3><div class="columns"><section><b>Expected</b><pre>'
+                + ("通过" if step["passed"] else "失败")
+                + '</h3><div class="columns"><section><b>预期</b><pre>'
                 + escape(step["expected"])
-                + "</pre></section><section><b>Actual</b><pre>"
+                + "</pre></section><section><b>实际</b><pre>"
                 + escape(step["actual"])
                 + "</pre></section></div><pre>"
                 + escape(step["failures"])
@@ -97,11 +98,11 @@ def html_report(result):
         )
     return (
         (
-            '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FixtureHarbor report</title><style>body{font:15px/1.6 system-ui;margin:40px auto;max-width:1100px;padding:20px;background:#f5f6f0;color:#183c39}article{background:white;border:1px solid #d8e2db;padding:20px;margin:15px 0;border-radius:8px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}</style><h1>FixtureHarbor / '
-            + ("PASS" if result["passed"] else "FAIL")
+            '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FixtureHarbor 演练报告</title><style>body{font:15px/1.6 system-ui;margin:40px auto;max-width:1100px;padding:20px;background:#f5f6f0;color:#183c39}article{background:white;border:1px solid #d8e2db;padding:20px;margin:15px 0;border-radius:8px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}</style><h1>FixtureHarbor / '
+            + ("通过" if result["passed"] else "失败")
             + "</h1>"
             + "".join(blocks)
-            + "<h2>Coverage</h2><pre>"
+            + "<h2>覆盖情况</h2><pre>"
             + escape(result.get("coverage", {}))
             + "</pre></html>"
         )

@@ -9,6 +9,6 @@ class StepUi(unittest.TestCase):
         self.assertIn("step.actual.state_before", text)
         self.assertIn("step.actual_text", text)
         self.assertIn(
-            "Run next step",
+            "运行下一步",
             files("fixtureharbor").joinpath("web", "index.html").read_text(),
         )

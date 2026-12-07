@@ -69,7 +69,7 @@ class Acceptance(unittest.TestCase):
         from fixtureharbor.audit import report
 
         text = report(result)
-        self.assertIn("Rehearsal summary", text)
+        self.assertIn("演练摘要", text)
         self.assertNotIn("secret-value", text)
         self.assertNotIn("first", text)
 

@@ -365,7 +365,7 @@ def report(result):
         "incomparable": sum(not s["comparable"] for s in result["steps"]),
     }
     return (
-        "<!doctype html><html><meta charset=utf-8><title>Rehearsal summary</title><h1>Rehearsal summary</h1><pre>"
+        "<!doctype html><html lang=zh-CN><meta charset=utf-8><title>演练摘要</title><h1>演练摘要</h1><pre>"
         + escape(json.dumps(safe, sort_keys=True))
         + "</pre></html>"
     )

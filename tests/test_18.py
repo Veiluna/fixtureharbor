@@ -18,5 +18,5 @@ class OfflineReport(unittest.TestCase):
         self.assertNotIn("<script>", h)
         self.assertNotIn("<img", h)
         self.assertIn("&lt;script&gt;", h)
-        self.assertIn("Expected", h)
+        self.assertIn("预期", h)
         self.assertNotIn("https://", h)

@@ -138,7 +138,7 @@ class DepthBudget(unittest.TestCase):
                     status, 200 if depth == 128 else 400, body.get("error")
                 )
                 if depth == 128:
-                    self.assertIn("FixtureHarbor / PASS", body["html"])
+                    self.assertIn("FixtureHarbor / 通过", body["html"])
                 else:
                     self.assertIn("error", body)
 

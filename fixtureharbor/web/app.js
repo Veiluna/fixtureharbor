@@ -18,11 +18,11 @@ function action(id, fn) {
     try {
       await fn();
       if ($("notice").className === "error") {
-        $("notice").textContent = "Operation completed.";
+        $("notice").textContent = "操作已完成。";
         $("notice").className = "success";
       }
     } catch (error) {
-      $("notice").textContent = error.message;
+      $("notice").textContent = zhError(error.message);
       $("notice").className = "error";
     } finally { $(id).disabled = false; }
   });
@@ -45,22 +45,22 @@ async function refresh(selected) {
 action("import", async () => {
   const result = await api("import", {source: $("scenario").value});
   await refresh(result.version);
-  $("notice").textContent = "Validated and saved / " + result.version.slice(0, 12);
+  $("notice").textContent = "已通过校验并保存 / " + result.version.slice(0, 12);
   $("notice").className = "success";
 });
 action("load", async () => {
   $("scenario").value = (await api("scenario", {version: $("version").value})).source;
-  $("notice").textContent = "Loaded selected immutable version.";
+  $("notice").textContent = "已载入所选不可变版本。";
 });
 refresh().then(() => { if ($("version").value) $("load").click(); })
-  .catch(error => { $("notice").textContent = error.message; });
+  .catch(error => { $("notice").textContent = zhError(error.message); });
 
 let cursor = 0, epoch = 0, running = false;
 function reset() {
   epoch++; cursor = 0;
   $("results").replaceChildren();
-  $("run-title").textContent = "No steps run";
-  $("progress").textContent = "Case reset to initial state.";
+  $("run-title").textContent = "尚未执行步骤";
+  $("progress").textContent = "用例已重置到初始状态。";
 }
 
 function showStep(step) {
@@ -68,18 +68,18 @@ function showStep(step) {
   row.className = "result " + (step.passed ? "pass" : "fail");
   const head = document.createElement("div"); head.className = "result-head";
   const title = document.createElement("b");
-  title.textContent = "Step " + step.index + " / " + step.request.method + " " + step.request.path;
+  title.textContent = "步骤 " + step.index + " / " + step.request.method + " " + step.request.path;
   const pill = document.createElement("span"); pill.className = "pill" + (step.passed ? " ok" : "");
-  pill.textContent = step.passed ? "PASS" : "ASSERTION FAILED";
+  pill.textContent = step.passed ? "通过" : "断言失败";
   head.append(title, pill);
   const grid = document.createElement("div"); grid.className = "evidence";
-  for (const [name, text] of [["Expected", step.expected_text], ["Actual", step.actual_text]]) {
+  for (const [name, text] of [["预期", step.expected_text], ["实际", step.actual_text]]) {
     const box = document.createElement("div"), label = document.createElement("h3"), pre = document.createElement("pre");
     label.textContent = name; pre.textContent = text;
     box.append(label, pre); grid.append(box);
   }
   const state = document.createElement("div"); state.className = "state";
-  state.textContent = "State " + step.actual.state_before + " → " + step.actual.state + " / Rule " + (step.actual.rule || "unmatched");
+  state.textContent = "状态 " + step.actual.state_before + " → " + step.actual.state + " / 规则 " + (step.actual.rule || "未匹配");
   row.append(head, grid, state);
   if (!step.passed) {
     const failures = document.createElement("pre"); failures.textContent = step.failures_text;
@@ -103,8 +103,8 @@ async function run(all) {
     for (let index = cursor; index < end; index++) showStep(result.steps[index]);
     cursor = end;
     $("coverage").textContent = result.coverage_text;
-    $("run-title").textContent = result.passed ? "All assertions passed" : "Review the difference";
-    $("progress").textContent = cursor + " / " + result.total_steps + " steps inspected";
+    $("run-title").textContent = result.passed ? (end === result.total_steps ? "全部断言通过" : "已检查步骤的断言通过") : "请检查断言差异";
+    $("progress").textContent = cursor + " / " + result.total_steps + " 个步骤已检查";
   } finally { running = false; }
 }
 action("next", () => run(false));
@@ -137,3 +137,22 @@ action("trace", async () => {
     case_source: $("case").value, environment_source: $("environment").value
   })).display_text;
 });
+
+// v3.10.0 · Actionable rehearsal onboarding
+
+const ux={report:null,filters:[],decorate:[],after:[],chosen:new Map()};
+function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
+function uxButton(id,text,fn,box){const b=el("button",text);b.type="button";b.id=id;b.addEventListener("click",()=>Promise.resolve().then(fn).catch(e=>{$("notice").textContent=zhError(e.message);$("notice").className="error";}));box.append(b);return b;}
+function uxDownload(name,text,type="application/json"){const url=URL.createObjectURL(new Blob([text],{type}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+const start=el("nav");start.id="getting-started";document.querySelector("header").after(start);for(const [id,text,target] of [["go-scenario","1 · 选择场景","scenario"],["go-case","2 · 载入用例","case"],["go-run","3 · 明确执行","run-all"],["go-results","4 · 检查实际结果","results"]])uxButton(id,text,()=>{$(target).scrollIntoView();$(target).focus();},start);
+const uxTools=el("div");uxTools.id="result-tools";uxTools.className="actions";$("results").before(uxTools);const count=el("p");count.id="result-count";uxTools.after(count);
+const originalApi=api;api=async function(path,value){const stamp=epoch;const data=await originalApi(path,value);if(path==="run"&&stamp===epoch){ux.report={...data,version:value.version,case_source:value.case_source,environment_source:value.environment_source};}return data;};
+const originalReset=reset;reset=function(){originalReset();ux.report=null;$("result-count").textContent="尚无观测结果。请明确运行所选用例。";};
+const originalRun=run;run=async function(all){await originalRun(all);uxRender();};
+const originalShowStep=showStep;
+function uxRows(){return ux.report?ux.filters.reduce((rows,fn)=>fn(rows),ux.report.steps.slice()):[];}
+function uxRender(){const rows=uxRows();$("results").replaceChildren();for(const s of rows){originalShowStep(s);const row=$("results").lastElementChild;row.id="result-step-"+s.index;row.tabIndex=-1;for(const fn of ux.decorate)fn(s,row);}$("result-count").textContent=ux.report?rows.length+" 项匹配 / "+ux.report.steps.length+" 个已观测步骤 / 实际版本 "+ux.report.version:"尚无观测结果。请明确运行所选用例。";for(const fn of ux.after)fn(rows);}
+
+// 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
+function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
+const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
