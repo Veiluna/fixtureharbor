@@ -172,6 +172,10 @@ const SYNTHETIC_CASE={"name": "Synthetic order lifecycle", "steps": [{"request":
 
 uxButton("download-scenario","下载合成场景",()=>uxDownload("synthetic-scenario.json",pretty(SYNTHETIC_SCENARIO)),start);uxButton("download-case","下载配对合成用例",()=>uxDownload("synthetic-case.json",pretty(SYNTHETIC_CASE)),start);
 
+// v3.14.0 · Live planned-step preview
+
+const planBox=el("section");planBox.id="case-plan";$("case").after(planBox);function renderPlan(){planBox.replaceChildren(el("h3","计划步骤 · 仅预览"));try{const data=JSON.parse($("case").value);if(!Array.isArray(data.steps))throw Error("用例的 steps 字段必须为数组。");data.steps.forEach((s,i)=>planBox.append(el("p","步骤 "+(i+1)+" / "+(s.request?.method??"方法未知")+" "+(s.request?.path??"路径未知"))));}catch(e){planBox.append(el("p","计划暂不可用："+(e instanceof SyntaxError?"JSON 语法错误，请检查引号、逗号和括号。":zhError(e.message))));}}$("case").addEventListener("input",renderPlan);renderPlan();
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};

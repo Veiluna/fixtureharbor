@@ -1,6 +1,6 @@
-# FixtureHarbor v3.13.0：下载可修改的合成场景与配对用例
+# FixtureHarbor v3.14.0：执行前实时查看计划步骤与摘要
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.13.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.14.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,7 +15,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 选择场景文件并预览，点击“校验并导入预览场景”才保存不可变版本。选择单个用例 JSON 对象，预览后点击“载入预览用例”。点击“运行全部步骤”，可看到 2 步通过，状态依次 cart → placed → paid；列表显示实际版本完整 SHA256。把首步预期 status 从 201 改为 200 后再运行，第 1 步失败、第 2 步通过。
 
-本版可判定演示：**下载场景和配对用例后重导，2 步全部通过。**
+本版可判定演示：**计划显示第 2 步支付请求，编辑删去后即时消失，无需执行。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -27,6 +27,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.11.0：本地场景文件预览、取消和明确校验导入
 - v3.12.0：本地用例文件预览并加载
 - v3.13.0：下载可修改的合成场景与配对用例
+- v3.14.0：执行前实时查看计划步骤与摘要
 
 ## 其他既有入口
 
