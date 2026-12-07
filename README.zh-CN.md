@@ -1,6 +1,6 @@
-# FixtureHarbor v3.11.0：本地场景文件预览、取消和明确校验导入
+# FixtureHarbor v3.12.0：本地用例文件预览并加载
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.11.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.12.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -13,9 +13,9 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 维护人实发通用攻略：https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
 
-选择场景文件并预览，点击“校验并导入预览场景”才保存不可变版本。把 `case.json` 内容粘贴到“用例 JSON”。点击“运行全部步骤”，可看到 2 步通过，状态依次 cart → placed → paid；列表显示实际版本完整 SHA256。把首步预期 status 从 201 改为 200 后再运行，第 1 步失败、第 2 步通过。
+选择场景文件并预览，点击“校验并导入预览场景”才保存不可变版本。选择单个用例 JSON 对象，预览后点击“载入预览用例”。点击“运行全部步骤”，可看到 2 步通过，状态依次 cart → placed → paid；列表显示实际版本完整 SHA256。把首步预期 status 从 201 改为 200 后再运行，第 1 步失败、第 2 步通过。
 
-本版可判定演示：**选择场景后取消不改变版本；再次预览并明确校验导入才保存不可变版本。**
+本版可判定演示：**文件预览有 2 步，加载后以已选版本实际执行。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -25,6 +25,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 - v3.10.0：选择场景、载入用例、执行与结果入门导航
 - v3.11.0：本地场景文件预览、取消和明确校验导入
+- v3.12.0：本地用例文件预览并加载
 
 ## 其他既有入口
 
