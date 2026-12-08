@@ -201,3 +201,6 @@ FIELDS["expect-body"] = ("expect", "body", json_value, True)
 FIELDS["headers"] = ("request", "headers", json_value, True)
 
 
+FIELDS["request-body"] = ("request", "body", json_value, True)
+
+

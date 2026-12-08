@@ -1,6 +1,6 @@
-# FixtureHarbor v3.40.0 · Validate and preserve request headers
+# FixtureHarbor v3.41.0 · Preserve absent, null, and empty request bodies
 
-[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.40.0/fixtureharbor.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.41.0/fixtureharbor.pyz) · [中文工作台](README.md)
 
 Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
 
