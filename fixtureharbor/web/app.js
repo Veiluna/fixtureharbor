@@ -447,3 +447,16 @@ draftActions.push((data, index) => {
     }
 });
 
+draftActions.push((data, index) => {
+    for (const [id, caption, value] of [["up", "上移一步", -1], ["down", "下移一步", 1]]) {
+        const target = index + value;
+        draftButton(id, caption, async () => {
+            const updated = await draftRequest("move", {index, value});
+            const origins = rehearsalDraft.origins.slice();
+            origins.splice(target, 0, origins.splice(index, 1)[0]);
+            draftUpdate(updated, target, origins);
+            draftNotice.textContent = "已移至草稿第 " + (target + 1) + " 步。";
+        }, draftControls, !data.steps.length || target < 0 || target >= data.steps.length);
+    }
+});
+

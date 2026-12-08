@@ -59,3 +59,16 @@ def delete_step(case, payload):
 OPERATIONS["delete"] = delete_step
 
 
+def move_step(case, payload):
+    index = payload.get("index")
+    step_at(case, index)
+    direction = payload.get("value")
+    if type(direction) is not int or direction not in (-1, 1):
+        raise Invalid("invalid draft move")
+    step_at(case, index + direction)
+    case["steps"].insert(index + direction, case["steps"].pop(index))
+
+
+OPERATIONS["move"] = move_step
+
+
