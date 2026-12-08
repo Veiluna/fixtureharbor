@@ -662,3 +662,11 @@ draftActions.push(() => {
     draftRenderReport();
 });
 
+draftFields.push({id: "state", label: "预期状态", parent: "expect", key: "state", literal: true, clear: true});
+showDraftStepState = step => {
+    const asserted = Object.hasOwn(step.expected, "state");
+    const failed = step.failures.some(failure => failure.field === "state");
+    const outcome = asserted ? (failed ? "断言未命中" : "断言命中") : "未断言";
+    return "已观察状态 " + (step.actual.state ?? "无状态") + "（" + outcome + "）";
+};
+

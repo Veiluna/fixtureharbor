@@ -171,3 +171,6 @@ def status_value(text):
 FIELDS["status"] = ("expect", "status", status_value, False)
 
 
+FIELDS["state"] = ("expect", "state", text_value, True)
+
+
