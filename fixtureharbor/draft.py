@@ -3,20 +3,35 @@ import copy
 import json
 
 from .core import Invalid, keys, validate_request
+from .environment import TOKEN, resolve, validate_environment
 from .runner import validate_case_structure
 
 OPERATIONS = {}
 
 
-def draft_info(case):
+def draft_info(case, environment):
     validate_case_structure(case, allow_empty=True)
-    runnable = bool(case["steps"])
-    for step in case["steps"]:
-        try:
+    status = draft_status(case, environment)
+    return {"source": draft_text(case), "runnable": status == "ready", "status": status}
+
+
+def draft_status(case, environment):
+    if not case["steps"]:
+        return "incomplete"
+    if any(isinstance(step["request"], dict) and
+           ("method" not in step["request"] or "path" not in step["request"]) for step in case["steps"]):
+        return "incomplete"
+    try:
+        expanded = resolve(case, environment)
+    except Invalid:
+        return "environment"
+    try:
+        validate_case_structure(expanded)
+        for step in expanded["steps"]:
             validate_request(step["request"])
-        except Invalid:
-            runnable = False
-    return {"source": draft_text(case), "runnable": runnable}
+    except Invalid:
+        return "incomplete"
+    return "ready"
 
 
 def draft_text(value):
@@ -38,16 +53,18 @@ def copy_step(case, payload):
 OPERATIONS["copy"] = copy_step
 
 
-def change_draft(case, payload):
-    keys(payload, {"case_source", "operation", "index", "value", "end", "original_source"}, "draft")
+def change_draft(case, payload, environment=None):
+    keys(payload, {"case_source", "environment_source", "operation", "index", "value", "end", "original_source"}, "draft")
+    environment = {} if environment is None else environment
+    validate_environment(environment)
     validate_case_structure(case, allow_empty=True)
     operation = payload.get("operation")
     if operation == "open":
-        return draft_info(case)
+        return draft_info(case, environment)
     if not isinstance(operation, str) or operation not in OPERATIONS:
         raise Invalid("invalid draft operation")
-    result = OPERATIONS[operation](case, payload)
-    return draft_info(case) if result is None else result
+    result = OPERATIONS[operation](case, {**payload, "environment": environment})
+    return draft_info(case, environment) if result is None else result
 
 
 def delete_step(case, payload):
@@ -99,7 +116,34 @@ def save_field(case, payload):
     if container == "request":
         # Check the edited field independently so a blank template can be filled one field at a time.
         probe = {"method": "GET", "path": "/", key: value.get(key)} if key in value else {"method": "GET", "path": "/"}
-        validate_request(probe)
+        environment = payload["environment"]
+        if key == "path" and check_partial_path(probe["path"], environment):
+            return
+        validate_request(resolve(probe, environment))
+
+
+def check_partial_path(path, environment):
+    """Validate the known parts of an unbound path. Fully bound paths use the request validator."""
+    fragments = TOKEN.split(path)
+    if all(name in environment for name in fragments[1::2]):
+        return False
+
+    needs_leading_slash = True
+    for index, fragment in enumerate(fragments):
+        if index % 2:
+            if fragment not in environment:
+                # An unknown before the first real character can supply the leading slash.
+                needs_leading_slash = False
+                continue
+            fragment = environment[fragment]
+            if not isinstance(fragment, str):
+                raise Invalid("path variable must be a string")
+        if not fragment:
+            continue
+        if "?" in fragment or "#" in fragment or (needs_leading_slash and not fragment.startswith("/")):
+            raise Invalid("path must start with /; query is separate")
+        needs_leading_slash = False
+    return True
 
 
 def text_value(text):
@@ -113,5 +157,17 @@ OPERATIONS["field"] = save_field
 
 
 FIELDS["path"] = ("request", "path", text_value, False)
+
+
+def status_value(text):
+    from .core import loads
+
+    value = loads(text)
+    if type(value) is not int or not 100 <= value <= 599:
+        raise Invalid("asserted status must be an integer from 100 through 599")
+    return value
+
+
+FIELDS["status"] = ("expect", "status", status_value, False)
 
 

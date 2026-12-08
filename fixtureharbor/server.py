@@ -154,7 +154,10 @@ def create_server(db, version, host="127.0.0.1", port=8765):
             if path == "/__fixtureharbor/draft" and self.command == "POST":
                 from .draft import change_draft
 
-                return self.reply(200, change_draft(source_document(payload, "case"), payload))
+                environment = source_document(payload, "environment", {})
+                return self.reply(200, change_draft(
+                    source_document(payload, "case"), payload, environment
+                ))
             if path == "/__fixtureharbor/run" and self.command == "POST":
                 from .runner import run_case
 

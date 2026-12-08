@@ -11,12 +11,14 @@ async function api(path, value) {
   return data;
 }
 
+const obsoleteRun = Symbol("obsolete run");
+
 function action(id, fn) {
   $(id).addEventListener("click", async () => {
     if ($(id).disabled) return;
     $(id).disabled = true;
     try {
-      await fn();
+      if (await fn() === obsoleteRun) return;
       if ($("notice").className === "error") {
         $("notice").textContent = "操作已完成。";
         $("notice").className = "success";
@@ -95,11 +97,20 @@ async function run(all) {
   try {
     if (all) reset();
     const stamp = epoch;
-    const result = await api("run", {
+    const request = {
       version: $("version").value, case_source: $("case").value,
       limit: all ? null : cursor + 1 , environment_source: $("environment").value
-    });
-    if (stamp !== epoch) return;
+    };
+    let result;
+    try {
+      result = await api("run", request);
+    } catch (error) {
+      if (stamp !== epoch) return obsoleteRun;
+      throw error;
+    }
+    if (stamp !== epoch) return obsoleteRun;
+    ux.report = {...result, version: request.version, case_source: request.case_source,
+        environment_source: request.environment_source};
     const end = result.steps.length;
     for (let index = cursor; index < end; index++) showStep(result.steps[index]);
     cursor = end;
@@ -118,7 +129,11 @@ $("case").value = pretty({name: "Synthetic order contract", steps: [{
   expect: {status: 200, body: {id: "order-demo", total: 40}}
 }]});
 
-$("environment").addEventListener("input", reset);
+$("environment").addEventListener("input", () => {
+    reset();
+    $("coverage").textContent = "";
+    uxRender();
+});
 
 let comparisonGeneration = 0;
 function invalidateComparison() {
@@ -167,9 +182,13 @@ function uxButton(id,text,fn,box){const b=el("button",text);b.type="button";b.id
 function uxDownload(name,text,type="application/json"){const url=URL.createObjectURL(new Blob([text],{type}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const start=el("nav");start.id="getting-started";document.querySelector("header").after(start);for(const [id,text,target] of [["go-scenario","1 · 选择场景","scenario"],["go-case","2 · 载入用例","case"],["go-run","3 · 明确执行","run-all"],["go-results","4 · 检查实际结果","results"]])uxButton(id,text,()=>{$(target).scrollIntoView();$(target).focus();},start);
 const uxTools=el("div");uxTools.id="result-tools";uxTools.className="actions";$("results").before(uxTools);const count=el("p");count.id="result-count";uxTools.after(count);
-const originalApi=api;api=async function(path,value){const stamp=epoch;const data=await originalApi(path,value);if(path==="run"&&stamp===epoch){ux.report={...data,version:value.version,case_source:value.case_source,environment_source:value.environment_source};}return data;};
 const originalReset=reset;reset=function(){originalReset();ux.report=null;$("result-count").textContent="尚无观测结果。请明确运行所选用例。";};
-const originalRun=run;run=async function(all){await originalRun(all);uxRender();};
+const originalRun = run;
+run = async function(all) {
+    const outcome = await originalRun(all);
+    if (outcome === obsoleteRun) return obsoleteRun;
+    uxRender();
+};
 const originalShowStep=showStep;
 function uxRows(){return ux.report?ux.filters.reduce((rows,fn)=>fn(rows),ux.report.steps.slice()):[];}
 function uxRender(){const rows=uxRows();$("results").replaceChildren();for(const s of rows){originalShowStep(s);const row=$("results").lastElementChild;row.id="result-step-"+s.index;row.tabIndex=-1;for(const fn of ux.decorate)fn(s,row);}$("result-count").textContent=ux.report?rows.length+" 项匹配 / "+ux.report.steps.length+" 个已观测步骤 / 实际版本 "+ux.report.version:"尚无观测结果。请明确运行所选用例。";for(const fn of ux.after)fn(rows);}
@@ -250,7 +269,7 @@ let unmatchedOnly=false;const unmatchedButton=uxButton("未匹配-only","只看�
 // v3.22.0 · Validated explicit synthetic environment editing
 
 $("environment").readOnly=true;const environmentEditor=el("textarea");environmentEditor.id="environment-editor";environmentEditor.setAttribute("aria-label","拟应用的显式合成环境 JSON");environmentEditor.value=$("environment").value;$("environment").after(environmentEditor);const envPreview=el("p");envPreview.id="environment-preview";environmentEditor.after(envPreview);let environmentGeneration=0;environmentEditor.addEventListener("input",()=>{environmentGeneration++;envPreview.textContent="草稿已修改，尚未应用。";});
-uxButton("apply-environment","校验并应用合成环境",async()=>{const generation=++environmentGeneration,source=environmentEditor.value;let result;try{result=await api("environment-preview",{environment_source:source});}catch(error){if(generation===environmentGeneration)throw error;return;}if(generation!==environmentGeneration||environmentEditor.value!==source)return;$("environment").value=source;reset();envPreview.textContent="已应用显式合成键名："+(result.keys.join(", ")||"无");},environmentEditor.parentElement);
+uxButton("apply-environment","校验并应用合成环境",async()=>{const generation=++environmentGeneration,source=environmentEditor.value;let result;try{result=await api("environment-preview",{environment_source:source});}catch(error){if(generation===environmentGeneration)throw error;return;}if(generation!==environmentGeneration||environmentEditor.value!==source)return;$("environment").value=source;$("environment").dispatchEvent(new Event("input"));envPreview.textContent="已应用显式合成键名："+(result.keys.join(", ")||"无");},environmentEditor.parentElement);
 
 // v3.23.0 · Minimal executed-step locator export
 
@@ -328,8 +347,10 @@ function draftDoc() {
     return JSON.parse(rehearsalDraft.current.source);
 }
 
-function draftRequest(operation, extra = {}, case_source = rehearsalDraft.current?.source) {
-    return api("draft", {operation, case_source, ...extra});
+async function draftRequest(operation, extra = {}, case_source = rehearsalDraft.current?.source) {
+    const environmentSource = $("environment").value;
+    const response = await api("draft", {operation, case_source, environment_source: environmentSource, ...extra});
+    return {...response, environmentSource};
 }
 
 function draftUpdate(current, index, origins = rehearsalDraft.origins) {
@@ -356,6 +377,9 @@ async function draftWork(work) {
         openDraft.disabled = false;
         draftStep.disabled = !draftStep.options.length;
         draftPanel.removeAttribute("aria-busy");
+        refreshDraftEligibility().catch(error => {
+            draftNotice.textContent = zhError(error.message);
+        });
     }
 }
 
@@ -370,8 +394,7 @@ function draftRender() {
     const data = draftDoc();
     draftStep.replaceChildren();
     draftPlan.replaceChildren(el("h4", data.name + " · 执行次序"),
-        el("p", rehearsalDraft.current.runnable ? "草稿步骤已通过结构校验。" :
-            "草稿为空或存在未填写、未通过校验的步骤，暂不可运行。"));
+        el("p", draftEligibilityText()));
     data.steps.forEach((step, index) => {
         const option = el("option", "步骤 " + (index + 1));
         option.value = String(index);
@@ -555,4 +578,87 @@ draftActions.push((_data, index, source) => {
 });
 
 draftFields.push({id: "path", label: "请求路径", parent: "request", key: "path", literal: true});
+
+draftFields.push({id: "status", label: "预期状态码", parent: "expect", key: "status"});
+const draftReport = el("section");
+draftReport.id = "draft-report";
+draftPanel.append(draftReport);
+let lastDraftRun = null;
+
+function draftContext() {
+    return {version: $("version").value, environment_source: $("environment").value};
+}
+
+function draftEligibility() {
+    const current = rehearsalDraft.current;
+    return current?.environmentSource === $("environment").value ? current.status : "checking";
+}
+
+function draftEligibilityText() {
+    const messages = {
+        ready: "草稿步骤已通过当前合成环境下的结构校验。",
+        incomplete: "草稿为空或存在未填写、未通过校验的步骤，暂不可运行。",
+        environment: "当前合成环境缺值或变量无法展开，暂不可运行。",
+        checking: "正在用当前合成环境校验草稿。"
+    };
+    return messages[draftEligibility()];
+}
+
+async function refreshDraftEligibility() {
+    if (!rehearsalDraft.current || rehearsalDraft.busy || draftEligibility() !== "checking") return;
+    const source = rehearsalDraft.current.source;
+    const revision = rehearsalDraft.revision;
+    const validated = await draftRequest("open", {}, source);
+    if (rehearsalDraft.revision !== revision || validated.environmentSource !== $("environment").value) return;
+    rehearsalDraft.current = validated;
+    draftRender();
+}
+
+let showDraftStepState = null;
+function draftReportText(target, heading, record) {
+    const failed = record.steps.filter(step => !step.passed).length;
+    target.append(el("h4", heading + "：" + (failed ? "断言失败 " + failed : "全部通过")),
+        el("p", record.name + " / " + record.steps.length + " 个执行步骤"));
+    for (const step of record.steps) {
+        const row = el("p", "步骤 " + step.index + " / " + step.request.method + " " + step.request.path +
+            " / " + (step.passed ? "通过" : "断言失败") + " / 状态码 " + step.actual.response.status +
+            " / 规则 " + (step.actual.rule ?? "未匹配"));
+        if (showDraftStepState) row.append(" / " + showDraftStepState(step));
+        target.append(row);
+        if (!step.passed) target.append(el("pre", step.failures_text));
+    }
+}
+
+function draftRenderReport() {
+    draftReport.replaceChildren();
+    if (!lastDraftRun) {
+        draftReport.append(el("p", "尚未运行草稿。"));
+        return;
+    }
+    const context = draftContext();
+    const stale = lastDraftRun.source !== rehearsalDraft.current?.source ||
+        lastDraftRun.context.version !== context.version || lastDraftRun.context.environment_source !== context.environment_source;
+    draftReport.append(el("p", "实际执行版本 " + lastDraftRun.context.version),
+        el("p", stale ? "草稿已变更或场景环境已切换。以下为上一次实际运行。" : "以下为当前草稿的实际运行。"));
+    draftReportText(draftReport, "草稿", lastDraftRun.report);
+}
+
+$("version").addEventListener("change", draftRenderReport);
+$("environment").addEventListener("input", () => {
+    draftRenderReport();
+    if (!rehearsalDraft.busy) draftRender();
+    refreshDraftEligibility().catch(error => {
+        draftNotice.textContent = zhError(error.message);
+    });
+});
+draftActions.push(() => {
+    draftOutputButton("run", "明确运行当前草稿", async () => {
+        const context = draftContext();
+        const source = rehearsalDraft.current.source;
+        const report = await api("run", {...context, case_source: source});
+        lastDraftRun = {context, source, report};
+        draftNotice.textContent = "草稿运行完成。";
+    }, draftEligibility() !== "ready");
+    draftRenderReport();
+});
 
