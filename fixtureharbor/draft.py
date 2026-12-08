@@ -112,3 +112,6 @@ FIELDS["method"] = ("request", "method", text_value, False)
 OPERATIONS["field"] = save_field
 
 
+FIELDS["path"] = ("request", "path", text_value, False)
+
+

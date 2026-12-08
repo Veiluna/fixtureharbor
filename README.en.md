@@ -1,6 +1,6 @@
-# FixtureHarbor v3.33.0 · Edit just the selected request method
+# FixtureHarbor v3.34.0 · Validate draft paths before applying them
 
-[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.33.0/fixtureharbor.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.34.0/fixtureharbor.pyz) · [中文工作台](README.md)
 
 Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
 

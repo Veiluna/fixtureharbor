@@ -554,3 +554,5 @@ draftActions.push((_data, index, source) => {
     }
 });
 
+draftFields.push({id: "path", label: "请求路径", parent: "request", key: "path", literal: true});
+
