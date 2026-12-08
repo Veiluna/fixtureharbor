@@ -676,3 +676,5 @@ draftFields.push({id: "rule", label: "预期规则 ID", parent: "expect", key: "
 
 draftFields.push({id: "expect-body", label: "预期正文 JSON", parent: "expect", key: "body", clear: true});
 
+draftFields.push({id: "headers", label: "请求头映射 JSON", parent: "request", key: "headers", clear: true});
+

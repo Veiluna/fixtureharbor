@@ -1,6 +1,6 @@
-# FixtureHarbor v3.39.0 · 区分 null 正文断言和移除
+# FixtureHarbor v3.40.0 · 校验请求头映射
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.39.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.40.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,9 +15,9 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 用同目录的订单场景启动服务，再选择同目录的单个用例 JSON 并点击“载入预览用例”。点击“以当前用例打开独立草稿”。你也可以用自己的本地合成场景和单个用例通过同一入口开始。
 
-操作 **首步预期正文保存 null → 移除预期正文**。
+操作 **保存 {"X-Synthetic":"yes"}，再尝试含空格的头名称**。
 
-实测结果 **先出现 body: null，移除后完全省略 body。**
+实测结果 **无效头不覆盖原有效映射。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -35,6 +35,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.37.0 · 断言明确未匹配
 - v3.38.0 · 核查预期规则 ID
 - v3.39.0 · 区分 null 正文断言和移除
+- v3.40.0 · 校验请求头映射
 
 ## 本轮累积操作
 

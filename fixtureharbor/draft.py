@@ -198,3 +198,6 @@ def json_value(text):
 FIELDS["expect-body"] = ("expect", "body", json_value, True)
 
 
+FIELDS["headers"] = ("request", "headers", json_value, True)
+
+
