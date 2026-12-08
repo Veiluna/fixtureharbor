@@ -672,3 +672,5 @@ showDraftStepState = step => {
 
 draftFields.push({id: "matched", label: "预期匹配（true 或 false）", parent: "expect", key: "matched", clear: true});
 
+draftFields.push({id: "rule", label: "预期规则 ID", parent: "expect", key: "rule", literal: true, clear: true});
+

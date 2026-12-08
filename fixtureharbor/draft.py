@@ -186,3 +186,6 @@ def matched_value(text):
 FIELDS["matched"] = ("expect", "matched", matched_value, True)
 
 
+FIELDS["rule"] = ("expect", "rule", text_value, True)
+
+
