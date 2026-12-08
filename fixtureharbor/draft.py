@@ -189,3 +189,12 @@ FIELDS["matched"] = ("expect", "matched", matched_value, True)
 FIELDS["rule"] = ("expect", "rule", text_value, True)
 
 
+def json_value(text):
+    from .core import loads
+
+    return loads(text)
+
+
+FIELDS["expect-body"] = ("expect", "body", json_value, True)
+
+

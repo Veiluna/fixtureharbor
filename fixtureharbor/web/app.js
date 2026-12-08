@@ -674,3 +674,5 @@ draftFields.push({id: "matched", label: "预期匹配（true 或 false）", pare
 
 draftFields.push({id: "rule", label: "预期规则 ID", parent: "expect", key: "rule", literal: true, clear: true});
 
+draftFields.push({id: "expect-body", label: "预期正文 JSON", parent: "expect", key: "body", clear: true});
+
