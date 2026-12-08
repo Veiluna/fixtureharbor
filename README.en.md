@@ -1,8 +1,10 @@
-# FixtureHarbor v3.48.0 · Run original and draft in isolated executions
+# FixtureHarbor v3.49.0 · Export the original and draft as a runnable suite
 
-[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.48.0/fixtureharbor.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.49.0/fixtureharbor.pyz) · [中文工作台](README.md)
 
 Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
+
+Run `python fixtureharbor.pyz run orders.json draft-suite.json` against the downloaded pair. The sample intentionally fails its draft case and exits with code 1. Add `--env variables.json` if your saved case uses explicit variables.
 
 ---
 

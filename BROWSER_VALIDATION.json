@@ -1,9 +1,16 @@
 {
   "project": "fixtureharbor",
-  "version": "3.48.0",
-  "tested_archive": "v3.48.0",
-  "archive_sha256": "0b369631f93f5a2282604caddb5218a5c492bedc7b3d82881ad89c9a72ce84ab",
-  "feature_result": {},
+  "version": "3.49.0",
+  "tested_archive": "v3.49.0",
+  "archive_sha256": "dc020aa9d506ad17ff082ae144cd8f3c5676186329c517751f73e85602df420f",
+  "feature_result": {
+    "suiteExit": 1,
+    "casePassed": [
+      true,
+      false
+    ],
+    "firstDraftMatched": false
+  },
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
@@ -18,7 +25,8 @@
     "POST /__fixtureharbor/draft",
     "POST /__fixtureharbor/draft",
     "POST /__fixtureharbor/run",
-    "POST /__fixtureharbor/run"
+    "POST /__fixtureharbor/run",
+    "POST /__fixtureharbor/draft"
   ],
   "page_errors": [],
   "chromium": "159.0.8154.6",

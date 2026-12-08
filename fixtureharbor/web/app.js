@@ -838,3 +838,9 @@ draftActions.push(() => {
     renderDraftPair();
 });
 
+draftActions.push(() => {
+    draftOutputButton("suite", "下载原稿与草稿用例组 JSON", async () => {
+        const result = await draftRequest("suite", {original_source: rehearsalDraft.original});
+        uxDownload("draft-suite.json", result.download);
+    }, draftEligibility() !== "ready");
+});

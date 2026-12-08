@@ -1,6 +1,6 @@
-# FixtureHarbor v3.48.0 · 隔离运行原稿与草稿
+# FixtureHarbor v3.49.0 · 导出可直接运行的用例组
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.48.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.49.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,9 +15,15 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 用同目录的订单场景启动服务，再选择同目录的单个用例 JSON 并点击“载入预览用例”。点击“以当前用例打开独立草稿”。你也可以用自己的本地合成场景和单个用例通过同一入口开始。
 
-操作 **支付移到第一步 → 隔离运行原稿与草稿**。
+操作 **支付移到第一步 → 隔离运行 → 下载原稿与草稿用例组 JSON**。
 
-实测结果 **同一版本上原稿全部通过，草稿报告 1 项断言失败。**
+实测结果 **原用例通过，支付先行的草稿触发断言失败。** 将下载的 `draft-suite.json` 与 `orders.json` 放在同一目录运行：
+
+```sh
+python fixtureharbor.pyz run orders.json draft-suite.json
+```
+
+输出列表先原稿后草稿。示例刻意包含失败变体，退出码为 `1`。无失败时退出码为 `0`。
 
 导出的用例仍使用原合成场景。若方法、路径或其他字段使用显式合成变量，用文件保存同一组变量，并在重跑时指定 `--env variables.json`。
 
@@ -46,6 +52,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.46.0 · 恢复载入时原稿
 - v3.47.0 · 导出可重跑的草稿前缀
 - v3.48.0 · 隔离运行原稿与草稿
+- v3.49.0 · 导出可直接运行的用例组
 
 ## 本轮累积操作
 

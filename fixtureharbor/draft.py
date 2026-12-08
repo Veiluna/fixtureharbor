@@ -280,3 +280,15 @@ def export_prefix(case, payload):
 OPERATIONS["prefix"] = export_prefix
 
 
+def export_suite(case, payload):
+    source = payload.get("original_source")
+    if not isinstance(source, str):
+        raise Invalid("original case source must be JSON text")
+    original = json_value(source)
+    environment = payload["environment"]
+    if not draft_info(original, environment)["runnable"] or not draft_info(case, environment)["runnable"]:
+        raise Invalid("suite requires two valid nonempty cases")
+    return {"download": draft_text([original, case])}
+
+
+OPERATIONS["suite"] = export_suite
