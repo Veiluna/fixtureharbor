@@ -50,3 +50,12 @@ def change_draft(case, payload):
     return draft_info(case) if result is None else result
 
 
+def delete_step(case, payload):
+    index = payload.get("index")
+    step_at(case, index)
+    del case["steps"][index]
+
+
+OPERATIONS["delete"] = delete_step
+
+

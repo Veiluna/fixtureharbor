@@ -1,7 +1,9 @@
 {
   "project": "fixtureharbor",
-  "version": "3.30.0",
-  "tested_archive": "v3.30.0",
+  "version": "3.31.0",
+  "tested_archive": "v3.31.0",
+  "archive_sha256": "83065a8543bc49aebd457cccae368e3d6dca88990dd8e650de914d733df74e93",
+  "feature_result": {},
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,

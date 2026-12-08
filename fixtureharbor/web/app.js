@@ -403,3 +403,47 @@ draftActions.push((data, index) => {
     }, draftControls, !data.steps.length);
 });
 
+let pendingDraftDelete = null;
+let lastDraftDelete = null;
+draftActions.push((data, index) => {
+    const target = rehearsalDraft.origins[index];
+    const revision = rehearsalDraft.revision;
+    function selectionStillMatches(pending) {
+        return pending?.revision === rehearsalDraft.revision &&
+            pending.target === rehearsalDraft.origins[rehearsalDraft.index];
+    }
+    if (pendingDraftDelete && !selectionStillMatches(pendingDraftDelete)) {
+        if (pendingDraftDelete.revision === revision) draftNotice.textContent = "已取消对原步骤的删除确认。";
+        pendingDraftDelete = null;
+    }
+    draftButton("delete", "删除选中步骤", () => {
+        pendingDraftDelete = {revision, target, index};
+        draftNotice.textContent = "确认删除草稿第 " + (index + 1) + " 步。";
+    }, draftControls, !data.steps.length);
+    if (pendingDraftDelete) {
+        draftButton("cancel-delete", "取消删除", () => {
+            pendingDraftDelete = null;
+            draftNotice.textContent = "已取消删除。";
+        });
+        draftButton("confirm-delete", "确认删除", async () => {
+            const pending = pendingDraftDelete;
+            if (!selectionStillMatches(pending)) return;
+            const updated = await draftRequest("delete", {index: pending.index});
+            const origins = rehearsalDraft.origins.slice();
+            origins.splice(pending.index, 1);
+            lastDraftDelete = {prior: rehearsalDraft.current, origins: rehearsalDraft.origins,
+                index: pending.index, afterRevision: rehearsalDraft.revision + 1};
+            pendingDraftDelete = null;
+            draftUpdate(updated, Math.min(pending.index, origins.length - 1), origins);
+            draftNotice.textContent = "已删除步骤。可立即恢复。";
+        });
+    }
+    if (lastDraftDelete?.afterRevision === rehearsalDraft.revision) {
+        draftButton("undo", "恢复刚删除的步骤", () => {
+            draftUpdate(lastDraftDelete.prior, lastDraftDelete.index, lastDraftDelete.origins);
+            lastDraftDelete = null;
+            draftNotice.textContent = "已恢复刚删除的步骤。";
+        });
+    }
+});
+
