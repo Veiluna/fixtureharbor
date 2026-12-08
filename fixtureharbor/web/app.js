@@ -706,3 +706,10 @@ draftActions.push(data => {
     draftButton("discard-name", "丢弃草稿名称待保存输入", () => pending.discard(), draftEditors);
 });
 
+draftActions.push(() => {
+    draftOutputButton("export", "下载草稿用例 JSON", async () => {
+        const result = await draftRequest("export");
+        uxDownload("draft-case.json", result.download);
+    }, draftEligibility() !== "ready");
+});
+

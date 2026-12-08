@@ -226,3 +226,12 @@ def rename_case(case, payload):
 OPERATIONS["rename"] = rename_case
 
 
+def export_case(case, payload):
+    if not draft_info(case, payload["environment"])["runnable"]:
+        raise Invalid("draft needs a valid nonempty sequence of steps")
+    return {"download": draft_text(case)}
+
+
+OPERATIONS["export"] = export_case
+
+

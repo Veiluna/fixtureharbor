@@ -1,6 +1,6 @@
-# FixtureHarbor v3.43.0 · 修改草稿用例名称
+# FixtureHarbor v3.44.0 · 导出后重新载入草稿
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.43.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.44.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,9 +15,11 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 用同目录的订单场景启动服务，再选择同目录的单个用例 JSON 并点击“载入预览用例”。点击“以当前用例打开独立草稿”。你也可以用自己的本地合成场景和单个用例通过同一入口开始。
 
-操作 **保存 Reordered synthetic → 明确运行当前草稿**。
+操作 **首步改为预期 200 → 下载草稿用例 JSON → 通过原入口载入**。
 
-实测结果 **实际 runner 报告采用新名称。**
+实测结果 **载入的首步 expect.status 仍为 200。**
+
+导出的用例仍使用原合成场景。若方法、路径或其他字段使用显式合成变量，用文件保存同一组变量，并在重跑时指定 `--env variables.json`。
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -39,6 +41,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.41.0 · 区分缺失、null 与空请求正文
 - v3.42.0 · 插入空白步骤并填写
 - v3.43.0 · 修改草稿用例名称
+- v3.44.0 · 导出后重新载入草稿
 
 ## 本轮累积操作
 
