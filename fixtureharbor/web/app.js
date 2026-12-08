@@ -806,3 +806,35 @@ draftActions.push(data => {
     }, !data.steps.length || draftEligibility() === "checking");
 });
 
+let lastDraftPair = null;
+const draftPairResult = el("section");
+draftPairResult.id = "draft-pair-result";
+draftPanel.append(draftPairResult);
+
+function renderDraftPair() {
+    draftPairResult.replaceChildren();
+    if (!lastDraftPair) return;
+    const context = draftContext();
+    const changed = lastDraftPair.original !== rehearsalDraft.original || lastDraftPair.source !== rehearsalDraft.current?.source ||
+        lastDraftPair.context.version !== context.version || lastDraftPair.context.environment_source !== context.environment_source;
+    draftPairResult.append(el("p", "两次隔离执行版本 " + lastDraftPair.context.version + (changed ? " / 上一次对照" : "")));
+    draftReportText(draftPairResult, "原稿", lastDraftPair.before);
+    draftReportText(draftPairResult, "草稿", lastDraftPair.after);
+}
+
+$("version").addEventListener("change", renderDraftPair);
+$("environment").addEventListener("input", renderDraftPair);
+draftActions.push(() => {
+    draftOutputButton("compare", "隔离运行原稿与草稿", async () => {
+        const context = draftContext();
+        const {original, current: {source}} = rehearsalDraft;
+        const [before, after] = await Promise.all([
+            api("run", {...context, case_source: original}),
+            api("run", {...context, case_source: source}),
+        ]);
+        lastDraftPair = {context, original, source, before, after};
+        draftNotice.textContent = "原稿和草稿对照运行完成。";
+    }, draftEligibility() !== "ready");
+    renderDraftPair();
+});
+
