@@ -257,3 +257,15 @@ def changed_steps(case, payload):
 OPERATIONS["diff"] = changed_steps
 
 
+def restore_case(case, payload):
+    source = payload.get("original_source")
+    if not isinstance(source, str):
+        raise Invalid("original case source must be JSON text")
+    original = json_value(source)
+    validate_case_structure(original)
+    return draft_info(original, payload["environment"])
+
+
+OPERATIONS["restore"] = restore_case
+
+

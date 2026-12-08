@@ -1,6 +1,6 @@
-# FixtureHarbor v3.45.0 · 对照逐步骤结构差异
+# FixtureHarbor v3.46.0 · 恢复载入时原稿
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.45.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.46.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -15,9 +15,9 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 用同目录的订单场景启动服务，再选择同目录的单个用例 JSON 并点击“载入预览用例”。点击“以当前用例打开独立草稿”。你也可以用自己的本地合成场景和单个用例通过同一入口开始。
 
-操作 **复制首步，选中副本下移一次，再对照结构**。
+操作 **移动步骤 → 恢复载入时原稿，分别取消和确认**。
 
-实测结果 **副本显示来自原第 1 步，真实位置在草稿第 3 步。**
+实测结果 **取消保留调整，确认恢复下单后支付，两个动作均未执行请求。**
 
 导出的用例仍使用原合成场景。若方法、路径或其他字段使用显式合成变量，用文件保存同一组变量，并在重跑时指定 `--env variables.json`。
 
@@ -43,6 +43,7 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 - v3.43.0 · 修改草稿用例名称
 - v3.44.0 · 导出后重新载入草稿
 - v3.45.0 · 对照逐步骤结构差异
+- v3.46.0 · 恢复载入时原稿
 
 ## 本轮累积操作
 

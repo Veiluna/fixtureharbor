@@ -754,3 +754,23 @@ draftActions.push(data => {
     }
 });
 
+let draftRestoreRevision = -1;
+draftActions.push(() => {
+    draftButton("restore", "恢复载入时原稿", () => {
+        draftRestoreRevision = rehearsalDraft.revision;
+        draftNotice.textContent = "确认后以载入时的原稿替换当前草稿。";
+    });
+    if (draftRestoreRevision !== rehearsalDraft.revision) return;
+    draftButton("cancel-restore", "取消恢复", () => {
+        draftRestoreRevision = -1;
+        draftNotice.textContent = "已取消恢复。";
+    });
+    draftButton("confirm-restore", "确认恢复原稿", async () => {
+        const restored = await draftRequest("restore", {original_source: rehearsalDraft.original});
+        draftUpdate(restored, 0, JSON.parse(restored.source).steps.map((_, origin) => ({origin, copy: false})));
+        resetDraftInputs();
+        draftRestoreRevision = -1;
+        draftNotice.textContent = "已恢复原稿的步骤与名称。";
+    });
+});
+
