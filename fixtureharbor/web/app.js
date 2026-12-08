@@ -691,3 +691,18 @@ draftActions.push((data, index) => {
     });
 });
 
+draftActions.push(data => {
+    const label = el("label", "草稿名称");
+    const input = el("input");
+    input.id = "draft-value-name";
+    const pending = trackDraftInput(draftNameIdentity, "name", input, data.name);
+    label.append(input);
+    draftEditors.append(label);
+    draftButton("set-name", "保存草稿名称", async () => {
+        const value = input.value;
+        draftUpdate(await pending.save(draftRequest("rename", {value})), rehearsalDraft.index);
+        draftNotice.textContent = "已保存草稿名称。";
+    }, draftEditors);
+    draftButton("discard-name", "丢弃草稿名称待保存输入", () => pending.discard(), draftEditors);
+});
+

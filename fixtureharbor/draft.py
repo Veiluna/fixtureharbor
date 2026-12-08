@@ -216,3 +216,13 @@ def insert_step(case, payload):
 OPERATIONS["insert"] = insert_step
 
 
+def rename_case(case, payload):
+    value = payload.get("value")
+    if not isinstance(value, str):
+        raise Invalid("case name must be text")
+    case["name"] = text_value(value)
+
+
+OPERATIONS["rename"] = rename_case
+
+
