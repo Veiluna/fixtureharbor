@@ -72,3 +72,43 @@ def move_step(case, payload):
 OPERATIONS["move"] = move_step
 
 
+FIELDS = {}
+
+
+def save_field(case, payload):
+    index = payload.get("index")
+    step = step_at(case, index)
+    edit = payload.get("value")
+    keys(edit, {"field", "text", "remove"}, "draft edit")
+    field = edit.get("field")
+    if not isinstance(field, str) or field not in FIELDS:
+        raise Invalid("unknown draft field")
+    container, key, parse, clearable = FIELDS[field]
+    if "remove" in edit and type(edit["remove"]) is not bool:
+        raise Invalid("invalid field removal flag")
+    value = step.setdefault(container, {})
+    if edit.get("remove"):
+        if not clearable:
+            raise Invalid("required field cannot be removed")
+        value.pop(key, None)
+    else:
+        text = edit.get("text")
+        if not isinstance(text, str):
+            raise Invalid("draft editor requires text")
+        value[key] = parse(text)
+    if container == "request":
+        # Check the edited field independently so a blank template can be filled one field at a time.
+        probe = {"method": "GET", "path": "/", key: value.get(key)} if key in value else {"method": "GET", "path": "/"}
+        validate_request(probe)
+
+
+def text_value(text):
+    if not text.strip():
+        raise Invalid("draft field requires nonempty text")
+    return text
+
+
+FIELDS["method"] = ("request", "method", text_value, False)
+OPERATIONS["field"] = save_field
+
+

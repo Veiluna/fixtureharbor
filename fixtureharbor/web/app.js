@@ -318,6 +318,7 @@ draftPanel.before(draftNavigation);
 const openDraft = uxButton("draft-open", "以当前用例打开独立草稿", () => draftWork(async () => {
     const opened = await draftRequest("open", {}, $("case").value);
     rehearsalDraft.original = opened.source;
+    resetDraftInputs();
     draftUpdate(opened, 0, JSON.parse(opened.source).steps.map((_, origin) => ({origin, copy: false})));
     draftPanel.hidden = false;
     draftNotice.textContent = "已打开独立草稿。";
@@ -385,6 +386,7 @@ function draftRender() {
     draftControls.replaceChildren();
     draftEditors.replaceChildren();
     for (const add of draftActions) add(data, index, source);
+    syncDraftInputStatus();
 }
 
 draftStep.addEventListener("change", () => {
@@ -457,6 +459,98 @@ draftActions.push((data, index) => {
             draftUpdate(updated, target, origins);
             draftNotice.textContent = "已移至草稿第 " + (target + 1) + " 步。";
         }, draftControls, !data.steps.length || target < 0 || target >= data.steps.length);
+    }
+});
+
+const draftFields = [
+    {id: "method", label: "请求方法", parent: "request", key: "method", literal: true},
+];
+let pendingDraftInputs = new WeakMap();
+let draftNameIdentity = {};
+const draftInputStatus = el("p");
+draftInputStatus.id = "draft-input-status";
+draftInputStatus.setAttribute("aria-live", "polite");
+draftPlan.before(draftInputStatus);
+
+function resetDraftInputs() {
+    pendingDraftInputs = new WeakMap();
+    draftNameIdentity = {};
+}
+
+function pendingDraftCount() {
+    let count = 0;
+    for (const identity of [...rehearsalDraft.origins, draftNameIdentity]) {
+        for (const input of pendingDraftInputs.get(identity)?.values() ?? []) {
+            if (input.text !== null && input.text !== input.baseline) count++;
+        }
+    }
+    return count;
+}
+
+function syncDraftInputStatus() {
+    const pending = pendingDraftCount();
+    draftInputStatus.textContent = pending ? pending + " 项输入尚未保存。运行或下载前请保存或丢弃这些输入。" : "";
+    for (const button of draftPanel.querySelectorAll("button[data-draft-ready]")) {
+        button.disabled = pending > 0 || button.dataset.draftReady !== "true";
+    }
+}
+
+function draftOutputButton(id, text, run, unavailable = false) {
+    const button = draftButton(id, text, () => {
+        if (!pendingDraftCount()) return run();
+    });
+    button.dataset.draftReady = String(!unavailable);
+    return button;
+}
+
+function trackDraftInput(origin, field, editor, baseline) {
+    let fields = pendingDraftInputs.get(origin);
+    if (!fields) pendingDraftInputs.set(origin, fields = new Map());
+    let input = fields.get(field);
+    if (!input) {
+        input = {text: null, baseline, generation: 0};
+        fields.set(field, input);
+    }
+    input.baseline = baseline;
+    editor.value = input.text ?? baseline;
+    editor.addEventListener("input", () => {
+        input.generation++;
+        input.text = editor.value;
+        syncDraftInputStatus();
+    });
+    return {
+        async save(request) {
+            const generation = input.generation;
+            const response = await request;
+            if (generation === input.generation) input.text = null;
+            return response;
+        },
+        discard() { input.text = null; }
+    };
+}
+
+draftActions.push((_data, index, source) => {
+    if (!source) return;
+    const origin = rehearsalDraft.origins[index];
+    for (const field of draftFields) {
+        const label = el("label", field.label);
+        const fieldBox = el("div");
+        const editor = el(field.literal ? "input" : "textarea");
+        editor.id = "draft-value-" + field.id;
+        const initial = rawMember(rawMember(source, field.parent), field.key);
+        const baseline = initial === undefined ? "" : field.literal ? String(JSON.parse(initial)) : initial;
+        const pending = trackDraftInput(origin, field.id, editor, baseline);
+        label.append(editor);
+        fieldBox.append(label);
+        draftEditors.append(fieldBox);
+        async function save(remove) {
+            const value = {field: field.id, text: editor.value, remove};
+            draftUpdate(await pending.save(draftRequest("field", {index, value})), index);
+            draftNotice.textContent = "已保存。";
+        }
+        draftButton("set-" + field.id, "保存" + field.label, () => save(false), fieldBox);
+        if (field.clear) draftButton("clear-" + field.id, "移除" + field.label, () => save(true), fieldBox);
+        draftButton("discard-" + field.id, "丢弃" + field.label + "待保存输入", () => pending.discard(), fieldBox);
     }
 });
 
