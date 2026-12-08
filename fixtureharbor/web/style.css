@@ -3,3 +3,10 @@
 #environment{min-height:64px;height:64px}#case{min-height:180px}button:disabled{opacity:.55;cursor:wait}
 
 #getting-started{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}#investigation-tools{display:flex;flex-wrap:wrap;gap:.5rem}#result-tools{flex-wrap:wrap}#scope,#result-count{font-size:.85rem}#print-summary{background:white;color:#111;padding:2rem;border:1px solid #bbb}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ca8354;outline-offset:3px}[hidden]{display:none!important}@media print{body *{visibility:hidden}#print-summary,#print-summary *{visibility:visible}#print-summary{position:absolute;inset:0}#print-now{display:none}}
+
+#draft-panel {margin-block:1rem; padding:.8rem; border:1px solid currentColor}
+.draft-controls {display:flex; flex-wrap:wrap; gap:.5rem; align-items:center}
+.draft-editors {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.7rem}
+.draft-editors label {display:block}
+.draft-editors textarea {min-height:3rem; width:100%}
+#draft-plan p {overflow-wrap:anywhere}

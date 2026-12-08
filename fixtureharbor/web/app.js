@@ -288,3 +288,118 @@ uxButton("prepare-handoff","准备可打印演练交接页",()=>{if(!ux.report)t
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
+
+const draftActions = [];
+const rehearsalDraft = {current: null, original: null, index: 0, origins: [], busy: false, revision: 0};
+const draftPanel = el("section");
+draftPanel.id = "draft-panel";
+draftPanel.hidden = true;
+draftPanel.append(el("h3", "合成用例草稿"));
+draftPanel.append(el("p", "草稿独立于载入用例。只有明确运行时才执行步骤。"));
+const draftControls = el("div");
+draftControls.className = "draft-controls";
+const draftEditors = el("div");
+draftEditors.className = "draft-editors";
+const draftNotice = el("p", "尚未打开草稿。");
+draftNotice.id = "draft-message";
+draftNotice.setAttribute("aria-live", "polite");
+const draftPlan = el("section");
+draftPlan.id = "draft-plan";
+const draftCurrent = el("pre");
+draftCurrent.id = "draft-current";
+const draftStep = el("select");
+draftStep.id = "draft-step";
+const draftLabel = el("label", "查看草稿步骤");
+draftLabel.append(draftStep);
+draftPanel.append(draftNotice, draftLabel, draftPlan, draftCurrent, draftControls, draftEditors);
+planBox.after(draftPanel);
+const draftNavigation = el("div");
+draftPanel.before(draftNavigation);
+const openDraft = uxButton("draft-open", "以当前用例打开独立草稿", () => draftWork(async () => {
+    const opened = await draftRequest("open", {}, $("case").value);
+    rehearsalDraft.original = opened.source;
+    draftUpdate(opened, 0, JSON.parse(opened.source).steps.map((_, origin) => ({origin, copy: false})));
+    draftPanel.hidden = false;
+    draftNotice.textContent = "已打开独立草稿。";
+}), draftNavigation);
+
+function draftDoc() {
+    return JSON.parse(rehearsalDraft.current.source);
+}
+
+function draftRequest(operation, extra = {}, case_source = rehearsalDraft.current?.source) {
+    return api("draft", {operation, case_source, ...extra});
+}
+
+function draftUpdate(current, index, origins = rehearsalDraft.origins) {
+    rehearsalDraft.current = current;
+    rehearsalDraft.origins = origins;
+    rehearsalDraft.index = index;
+    rehearsalDraft.revision++;
+}
+
+async function draftWork(work) {
+    if (rehearsalDraft.busy) return;
+    rehearsalDraft.busy = true;
+    draftPanel.setAttribute("aria-busy", "true");
+    openDraft.disabled = true;
+    draftStep.disabled = true;
+    try {
+        await work();
+        draftRender();
+    } catch (error) {
+        draftNotice.textContent = "操作未通过校验，草稿保持上次内容。";
+        draftPanel.hidden = false;
+    } finally {
+        rehearsalDraft.busy = false;
+        openDraft.disabled = false;
+        draftStep.disabled = !draftStep.options.length;
+        draftPanel.removeAttribute("aria-busy");
+    }
+}
+
+function draftButton(id, text, run, box = draftControls, disabled = false) {
+    const button = uxButton("draft-" + id, text, () => draftWork(run), box);
+    button.disabled = disabled;
+    return button;
+}
+
+function draftRender() {
+    if (!rehearsalDraft.current) return;
+    const data = draftDoc();
+    draftStep.replaceChildren();
+    draftPlan.replaceChildren(el("h4", data.name + " · 执行次序"),
+        el("p", rehearsalDraft.current.runnable ? "草稿步骤已通过结构校验。" :
+            "草稿为空或存在未填写、未通过校验的步骤，暂不可运行。"));
+    data.steps.forEach((step, index) => {
+        const option = el("option", "步骤 " + (index + 1));
+        option.value = String(index);
+        draftStep.append(option);
+        draftPlan.append(el("p", (index + 1) + " / " + (step.request.method ?? "方法未填") +
+            " " + (step.request.path ?? "路径未填")));
+    });
+    const index = rehearsalDraft.index;
+    draftStep.value = String(index);
+    const source = rawMember(rawMember(rehearsalDraft.current.source, "steps"), index);
+    draftCurrent.textContent = source ?? "草稿没有所选步骤。";
+    draftControls.replaceChildren();
+    draftEditors.replaceChildren();
+    for (const add of draftActions) add(data, index, source);
+}
+
+draftStep.addEventListener("change", () => {
+    if (rehearsalDraft.busy) return;
+    rehearsalDraft.index = Number(draftStep.value);
+    draftRender();
+});
+
+draftActions.push((data, index) => {
+    draftButton("copy", "复制选中步骤", async () => {
+        const updated = await draftRequest("copy", {index});
+        const origins = rehearsalDraft.origins.slice();
+        origins.splice(index + 1, 0, {...origins[index], copy: true});
+        draftUpdate(updated, index + 1, origins);
+        draftNotice.textContent = "已复制步骤 " + (index + 1) + "，副本位于第 " + (index + 2) + " 步。";
+    }, draftControls, !data.steps.length);
+});
+

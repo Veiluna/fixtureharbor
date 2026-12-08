@@ -1,3 +1,11 @@
+# FixtureHarbor v3.30.0 · Copy a step into an isolated local draft
+
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.30.0/fixtureharbor.pyz) · [中文工作台](README.md)
+
+Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
+
+---
+
 # FixtureHarbor v3.29.0 · Printable synthetic rehearsal handoff
 
 [Download v3.29.0: fixtureharbor.pyz](https://github.com/Veiluna/fixtureharbor/releases/download/v3.29.0/fixtureharbor.pyz) · [Candidate file / 本地候选产物](fixtureharbor.pyz) · Python 3.11+ · MIT

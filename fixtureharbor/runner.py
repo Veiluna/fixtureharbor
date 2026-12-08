@@ -3,28 +3,33 @@
 from .core import Engine, Invalid, equal, keys, canonical, validate_json
 
 
-def run_case(scenario, case):
+def validate_case_structure(case, *, allow_empty=False):
     canonical(case)
     keys(case, {"name", "steps"}, "case")
     if (
         not isinstance(case.get("name"), str)
         or not case["name"]
         or not isinstance(case.get("steps"), list)
-        or not case["steps"]
+        or (not allow_empty and not case["steps"])
     ):
         raise Invalid("case needs name and steps")
-    engine = Engine(scenario)
-    records = []
-    for index, step in enumerate(case["steps"]):
+    for step in case["steps"]:
         keys(step, {"request", "expect"}, "step")
         if "request" not in step:
             raise Invalid("step.request required")
-        expected = step.get("expect", {})
         keys(
-            expected,
+            step.get("expect", {}),
             {"status", "body", "headers", "state", "rule", "matched"},
             "expect",
         )
+
+
+def run_case(scenario, case):
+    validate_case_structure(case)
+    engine = Engine(scenario)
+    records = []
+    for index, step in enumerate(case["steps"]):
+        expected = step.get("expect", {})
         actual = engine.step(step["request"])
         observed = dict(
             actual["response"],

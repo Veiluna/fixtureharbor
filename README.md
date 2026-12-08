@@ -1,6 +1,6 @@
-# FixtureHarbor v3.29.0：生成注明合成输入、实际断言和证据范围的可打印交接页
+# FixtureHarbor v3.30.0 · 复制独立草稿中的步骤
 
-[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.29.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/fixtureharbor/releases/download/v3.30.0/fixtureharbor.pyz) · [本地候选产物](fixtureharbor.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下载配对样例后运行下面一条命令即可开始。
 
@@ -13,13 +13,19 @@ python fixtureharbor.pyz serve orders.json --db rehearsal.sqlite3 --port 8765
 
 维护人实发通用攻略：https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
 
-选择场景文件并预览，点击“校验并导入预览场景”才保存不可变版本。选择单个用例 JSON 对象，预览后点击“载入预览用例”。点击“运行全部步骤”，可看到 2 步通过，状态依次 cart → placed → paid；列表显示实际版本完整 SHA256。把首步预期 status 从 201 改为 200 后再运行，第 1 步失败、第 2 步通过。
+用同目录的订单场景启动服务，再选择同目录的单个用例 JSON 并点击“载入预览用例”。点击“以当前用例打开独立草稿”。你也可以用自己的本地合成场景和单个用例通过同一入口开始。
 
-本版可判定演示：**故意失败运行后打印交接页显示失败 1、观测 2、合成标识、完整版本且不含正文。**
+操作 **选原第 1 步 → 复制选中步骤**。
+
+实测结果 **选中第 2 步的副本，支付移到第 3 步，原稿仍为两步。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
 仅绑定数字回环地址，不访问上游服务。所有操作通过正常工作台入口完成，导出与打印摘要均注明实际范围；生成清单不等于人工评审。
+
+## 父窗与草稿操作
+
+- v3.30.0 · 复制独立草稿中的步骤
 
 ## 本轮累积操作
 

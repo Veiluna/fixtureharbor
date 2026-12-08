@@ -1,13 +1,23 @@
 {
   "project": "fixtureharbor",
-  "version": "3.29.0",
+  "version": "3.30.0",
+  "tested_archive": "v3.30.0",
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
   "external_requests": [],
+  "workbench_requests": [
+    "GET /__fixtureharbor/",
+    "GET /__fixtureharbor/style.css",
+    "GET /__fixtureharbor/app.js",
+    "GET /__fixtureharbor/versions",
+    "GET /__fixtureharbor/versions",
+    "POST /__fixtureharbor/scenario",
+    "POST /__fixtureharbor/draft",
+    "POST /__fixtureharbor/draft"
+  ],
   "page_errors": [],
   "chromium": "159.0.8154.6",
-  "passed": true,
-  "default_language": "zh-CN",
-  "independent_html_verified": true
+  "default_locale": "zh-CN",
+  "passed": true
 }
