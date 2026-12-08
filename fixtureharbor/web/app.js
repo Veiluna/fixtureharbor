@@ -670,3 +670,5 @@ showDraftStepState = step => {
     return "已观察状态 " + (step.actual.state ?? "无状态") + "（" + outcome + "）";
 };
 
+draftFields.push({id: "matched", label: "预期匹配（true 或 false）", parent: "expect", key: "matched", clear: true});
+

@@ -174,3 +174,15 @@ FIELDS["status"] = ("expect", "status", status_value, False)
 FIELDS["state"] = ("expect", "state", text_value, True)
 
 
+def matched_value(text):
+    from .core import loads
+
+    value = loads(text)
+    if type(value) is not bool:
+        raise Invalid("matched must be true or false")
+    return value
+
+
+FIELDS["matched"] = ("expect", "matched", matched_value, True)
+
+

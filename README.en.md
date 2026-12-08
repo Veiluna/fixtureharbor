@@ -1,6 +1,6 @@
-# FixtureHarbor v3.36.0 · Set or remove a state assertion
+# FixtureHarbor v3.37.0 · Distinguish false from an absent matching assertion
 
-[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.36.0/fixtureharbor.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.37.0/fixtureharbor.pyz) · [中文工作台](README.md)
 
 Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
 

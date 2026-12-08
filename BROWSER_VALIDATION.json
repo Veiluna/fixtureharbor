@@ -1,12 +1,9 @@
 {
   "project": "fixtureharbor",
-  "version": "3.36.0",
-  "tested_archive": "v3.36.0",
-  "archive_sha256": "f350ab935fc0ef63071f394806084df04c94e2073085fed9f66f1291fa22a8a1",
-  "feature_result": {
-    "observedUnasserted": "paid",
-    "observedAsserted": "paid"
-  },
+  "version": "3.37.0",
+  "tested_archive": "v3.37.0",
+  "archive_sha256": "da63278e2f65dd1bd00b9ac316bb8ceee74a581c07d938752913976250b6f7f5",
+  "feature_result": {},
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
@@ -20,9 +17,7 @@
     "POST /__fixtureharbor/scenario",
     "POST /__fixtureharbor/draft",
     "POST /__fixtureharbor/draft",
-    "POST /__fixtureharbor/run",
-    "POST /__fixtureharbor/draft",
-    "POST /__fixtureharbor/run"
+    "POST /__fixtureharbor/draft"
   ],
   "page_errors": [],
   "chromium": "159.0.8154.6",
