@@ -269,3 +269,14 @@ def restore_case(case, payload):
 OPERATIONS["restore"] = restore_case
 
 
+def export_prefix(case, payload):
+    end = payload.get("end")
+    if type(end) is not int or not 1 <= end <= len(case["steps"]):
+        raise Invalid("invalid prefix end")
+    prefix = dict(case, steps=case["steps"][:end])
+    return export_case(prefix, payload)
+
+
+OPERATIONS["prefix"] = export_prefix
+
+

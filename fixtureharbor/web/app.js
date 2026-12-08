@@ -774,3 +774,35 @@ draftActions.push(() => {
     });
 });
 
+let prefixDraftIdentity = null;
+let prefixEndIdentity = null;
+draftActions.push(data => {
+    if (prefixDraftIdentity !== draftNameIdentity) {
+        prefixDraftIdentity = draftNameIdentity;
+        prefixEndIdentity = null;
+    }
+    const label = el("label", "前缀用例截止步骤");
+    const end = el("select");
+    end.id = "draft-prefix-end";
+    for (const [index] of data.steps.entries()) {
+        const option = el("option", "第 " + (index + 1) + " 步");
+        option.value = String(index + 1);
+        end.append(option);
+    }
+    const position = rehearsalDraft.origins.indexOf(prefixEndIdentity);
+    end.selectedIndex = position < 0 ? data.steps.length - 1 : position;
+    if (prefixEndIdentity && position < 0) {
+        prefixEndIdentity = rehearsalDraft.origins[end.selectedIndex] ?? null;
+        draftNotice.textContent += data.steps.length ? " 截止步骤已删除，已选最后一步。" : " 截止步骤已删除，当前草稿为空。";
+    }
+    end.addEventListener("change", () => {
+        prefixEndIdentity = rehearsalDraft.origins[end.selectedIndex] ?? null;
+    });
+    label.append(end);
+    draftControls.append(label);
+    draftOutputButton("prefix", "下载可重跑的前缀用例", async () => {
+        const result = await draftRequest("prefix", {end: Number(end.value)});
+        uxDownload("draft-prefix.json", result.download);
+    }, !data.steps.length || draftEligibility() === "checking");
+});
+
