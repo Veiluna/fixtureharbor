@@ -235,3 +235,25 @@ def export_case(case, payload):
 OPERATIONS["export"] = export_case
 
 
+def changed_steps(case, payload):
+    original_source = payload.get("original_source")
+    if not isinstance(original_source, str):
+        raise Invalid("original case source must be JSON text")
+    original = json_value(original_source)
+    validate_case_structure(original)
+    origins = payload.get("value")
+    if not isinstance(origins, list) or len(origins) != len(case["steps"]):
+        raise Invalid("draft origins must align with the steps")
+    from .core import equal
+
+    result = []
+    for step, origin in zip(case["steps"], origins, strict=True):
+        if origin is not None and (type(origin) is not int or not 0 <= origin < len(original["steps"])):
+            raise Invalid("invalid draft origin")
+        result.append(origin is None or not equal(step, original["steps"][origin]))
+    return {"changed": result}
+
+
+OPERATIONS["diff"] = changed_steps
+
+

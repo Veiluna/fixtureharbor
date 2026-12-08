@@ -1,6 +1,6 @@
-# FixtureHarbor v3.44.0 · Export and reload an edited case
+# FixtureHarbor v3.45.0 · Compare draft step structure and origins
 
-[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.44.0/fixtureharbor.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/fixtureharbor/releases/download/v3.45.0/fixtureharbor.pyz) · [中文工作台](README.md)
 
 Use the [orders scenario](examples/orders.json) and load the [single case](examples/case.json), then open an independent draft. For the version-specific steps and observed results, see the Chinese guide.
 

@@ -713,3 +713,44 @@ draftActions.push(() => {
     }, draftEligibility() !== "ready");
 });
 
+let draftDiff = null;
+const draftDiffBox = el("section");
+draftDiffBox.id = "draft-diff-result";
+draftPanel.append(draftDiffBox);
+draftActions.push(data => {
+    draftButton("diff", "对照载入原稿的步骤结构", async () => {
+        const changed = await draftRequest("diff", {original_source: rehearsalDraft.original,
+            value: rehearsalDraft.origins.map(item => item.origin)});
+        draftDiff = {revision: rehearsalDraft.revision, changed: changed.changed};
+    });
+    draftDiffBox.replaceChildren();
+    if (draftDiff?.revision !== rehearsalDraft.revision) return;
+    const original = JSON.parse(rehearsalDraft.original);
+    draftDiffBox.append(el("h4", "原稿 → 草稿的步骤结构"),
+        el("p", original.name === data.name ? "名称一致。" : "名称： " + original.name + " → " + data.name));
+    const present = new Set();
+    for (const [position, item] of rehearsalDraft.origins.entries()) {
+        if (item.origin !== null && !item.copy) present.add(item.origin);
+        const source = item.origin === null ? "新增步骤" :
+            (item.copy ? "复制自" : "") + "原第 " + (item.origin + 1) + " 步";
+        const delta = draftDiff.changed[position] ? " · 字段有改动" : " · 字段一致";
+        const row = el("div");
+        row.append(el("p", source + " → 草稿第 " + (position + 1) + " 步" + delta));
+        if (draftDiff.changed[position]) {
+            const details = el("details");
+            details.append(el("summary", "展开原稿与草稿结构"));
+            if (item.origin !== null) {
+                const before = rawMember(rawMember(rehearsalDraft.original, "steps"), item.origin);
+                details.append(el("h5", "原稿"), el("pre", before));
+            }
+            const after = rawMember(rawMember(rehearsalDraft.current.source, "steps"), position);
+            details.append(el("h5", "草稿"), el("pre", after));
+            row.append(details);
+        }
+        draftDiffBox.append(row);
+    }
+    for (const [position] of original.steps.entries()) {
+        if (!present.has(position)) draftDiffBox.append(el("p", "原第 " + (position + 1) + " 步 → 已删除"));
+    }
+});
+
