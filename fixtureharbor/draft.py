@@ -204,3 +204,15 @@ FIELDS["headers"] = ("request", "headers", json_value, True)
 FIELDS["request-body"] = ("request", "body", json_value, True)
 
 
+def insert_step(case, payload):
+    index = payload.get("index")
+    if case["steps"]:
+        step_at(case, index)
+    elif index != -1:
+        raise Invalid("invalid draft insertion index")
+    case["steps"].insert(index + 1, {"request": {}})
+
+
+OPERATIONS["insert"] = insert_step
+
+

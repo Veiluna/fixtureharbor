@@ -680,3 +680,14 @@ draftFields.push({id: "headers", label: "请求头映射 JSON", parent: "request
 
 draftFields.push({id: "request-body", label: "请求正文 JSON", parent: "request", key: "body", clear: true});
 
+draftActions.push((data, index) => {
+    draftButton("insert", "在选中步骤后插入空白步骤", async () => {
+        const position = data.steps.length ? index : -1;
+        const updated = await draftRequest("insert", {index: position});
+        const origins = rehearsalDraft.origins.slice();
+        origins.splice(position + 1, 0, {origin: null, copy: false});
+        draftUpdate(updated, position + 1, origins);
+        draftNotice.textContent = "已插入空白步骤。请填写请求方法和路径。";
+    });
+});
+
